@@ -1,0 +1,137 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-26.04,     target: x86_64-unknown-linux-musl,  asset: PARSIMONIA-linux-x64.tar.gz }
+          - { os: ubuntu-26.04-arm, target: aarch64-unknown-linux-musl, asset: PARSIMONIA-linux-arm64.tar.gz }
+          - { os: windows-latest,   target: x86_64-pc-windows-msvc,     asset: PARSIMONIA-windows-x64.zip }
+          - { os: macos-latest,     target: universal-apple-darwin,     asset: PARSIMONIA-macos.zip }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      ASSET: ${{ matrix.asset }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Rust toolchain
+        run: |
+          if ! command -v rustup >/dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [ "$TARGET" = universal-apple-darwin ]; then
+            rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          else
+            rustup target add "$TARGET"
+          fi
+
+      - name: Test
+        run: cargo test --release
+
+      - name: Build
+        run: |
+          if [ "$TARGET" = universal-apple-darwin ]; then
+            cargo build --release --target x86_64-apple-darwin
+            cargo build --release --target aarch64-apple-darwin
+          else
+            [ "$RUNNER_OS" = Windows ] && export RUSTFLAGS="-C target-feature=+crt-static"
+            cargo build --release --target "$TARGET"
+          fi
+
+      - name: Package
+        run: |
+          VERSION=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          case "$RUNNER_OS" in
+            Linux)
+              tar -C "target/$TARGET/release" -czf "$ASSET" parsimonia
+              ;;
+            Windows)
+              cp "target/$TARGET/release/parsimonia.exe" PARSIMONIA.exe
+              7z a "$ASSET" PARSIMONIA.exe
+              ;;
+            macOS)
+              APP=PARSIMONIA.app
+              mkdir -p "$APP/Contents/MacOS"
+              lipo -create -output "$APP/Contents/MacOS/parsimonia" \
+                target/x86_64-apple-darwin/release/parsimonia target/aarch64-apple-darwin/release/parsimonia
+              sed "s/__VERSION__/$VERSION/g" packaging/Info.plist > "$APP/Contents/Info.plist"
+              codesign --force --deep --sign - "$APP"
+              ditto -c -k --keepParent "$APP" "$ASSET"
+              ;;
+          esac
+          ls -l "$ASSET"
+
+      - name: Publish to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "PARSIMONIA $GITHUB_REF_NAME" --generate-notes 2>/dev/null || true
+          gh release upload "$GITHUB_REF_NAME" "$ASSET" --clobber
+
+  android:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}"
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../PARSIMONIA-android.apk
+          ls -l ../PARSIMONIA-android.apk
+
+      - name: Publish to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "PARSIMONIA $GITHUB_REF_NAME" --generate-notes 2>/dev/null || true
+          gh release upload "$GITHUB_REF_NAME" PARSIMONIA-android.apk --clobber
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build unsigned IPA
+        working-directory: ios
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          xcodebuild -project PARSIMONIA.xcodeproj -scheme PARSIMONIA -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/PARSIMONIA.app Payload/
+          zip -qr ../PARSIMONIA-ios-unsigned.ipa Payload
+          ls -l ../PARSIMONIA-ios-unsigned.ipa
+
+      - name: Publish to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "PARSIMONIA $GITHUB_REF_NAME" --generate-notes 2>/dev/null || true
+          gh release upload "$GITHUB_REF_NAME" PARSIMONIA-ios-unsigned.ipa --clobber

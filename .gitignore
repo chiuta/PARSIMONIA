@@ -1,0 +1,13 @@
+target/
+*.zip
+*.tar.gz
+*.apk
+*.ipa
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/build/
+ios/*.xcodeproj/
+ios/Info.plist
+ios/Payload/

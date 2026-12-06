@@ -1,0 +1,78 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PARSIMONIA</title><style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#656d76;--line:#d8d4c8;--acc:#1f6f54;--bad:#a4332b}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--mute:#9aa2ab;--line:#33383e;--acc:#4fb891;--bad:#e0786f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:32px 20px 48px}h1{font-size:28px;margin:0;letter-spacing:.04em}
+.sub{color:var(--mute);margin:4px 0 24px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px}.state{display:flex;align-items:center;gap:10px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute)}.on .dot{background:var(--acc)}
+label{display:flex;gap:10px;align-items:flex-start;margin:8px 0}label small{display:block;color:var(--mute)}
+input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--acc)}
+button{font:inherit;font-weight:600;padding:11px 18px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}button.bad{color:var(--bad)}button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre;margin:12px 0 0;max-height:360px}
+.qr{background:#fff;padding:12px;border-radius:8px;display:inline-block;margin-top:14px;line-height:0}.qr svg{width:240px;height:240px}textarea{width:100%;font:inherit;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}ul{padding-left:20px;margin:6px 0}
+a.btn{font-weight:600;padding:11px 18px;border-radius:9px;border:1px solid var(--line);color:var(--ink);text-decoration:none;display:inline-block}
+.warn{color:var(--bad)}.mute{color:var(--mute);font-size:14px}ol{padding-left:20px;margin:6px 0}
+</style></head><body><main>
+<h1>PARSIMONIA</h1><p class="sub">Mai puțini tokeni consumați în Claude Code, fără să schimbi felul în care lucrezi.</p>
+
+<div class="card"><div id="state" class="state" role="status"><span class="dot"></span><span id="stateText">Se verifică…</span></div>
+<p id="info" class="mute"></p></div>
+
+<div class="card" id="cInstall"><h2>Instalare</h2>
+<label><input type="checkbox" id="deny" checked><span>Blochează citirea fișierelor uriașe generate automat<small>Directoare de build, node_modules, lockfile-uri. Recomandat.</small></span></label>
+<label><input type="checkbox" id="md" checked><span>Adaugă regulile de economie în instrucțiunile lui Claude<small>Nouă reguli scurte, adăugate la sfârșitul fișierului CLAUDE.md, fără a șterge ce există.</small></span></label>
+<div class="row"><button class="main" id="bInstall">Instalează</button><button class="bad" id="bRemove">Dezinstalează</button></div>
+<pre id="outInstall" hidden></pre>
+<div id="next" hidden><p><strong>Ce urmează:</strong></p><ol><li>Închide și redeschide Claude Code.</li><li>Lucrează normal timp de o săptămână.</li><li>Revino aici și apasă „Arată consumul”.</li></ol></div></div>
+
+<div class="card"><h2>Consumul meu</h2><p class="mute">Calculat din istoricul local al Claude Code, pe ultimele 14 zile. Nimic nu este trimis pe internet.</p>
+<div class="row"><button id="bReport">Arată consumul</button></div><pre id="outReport" hidden></pre></div>
+
+<div class="card" id="cAdvise"><h2>Sfătuitor de prompt</h2><p class="mute">Lipește cererea înainte s-o trimiți. Primești modelul și efortul cele mai ieftine care i se potrivesc și cererea rescrisă ca instrucțiune clară. Analiza se face local, fără niciun token.</p>
+<textarea id="tPrompt" rows="4" placeholder="Scrie sau lipește aici cererea ta"></textarea>
+<div class="row"><button id="bAdvise">Analizează</button></div>
+<div id="advBox" hidden><p id="advPick"></p><p class="mute" id="advWhy"></p><ul id="advWarn" class="warn"></ul>
+<p class="mute">Trimite întâi cele două comenzi ca mesaje separate (sau alege modelul și efortul din selectorul aplicației), apoi promptul:</p>
+<pre id="advCmd"></pre><pre id="advPrompt"></pre><div class="row"><button id="bCopy">Copiază promptul</button></div></div></div>
+
+<div class="card" id="cPhone"><h2>Pe telefon</h2><p class="mute">Vezi starea și consumul de pe telefon, cât timp acest program e pornit și telefonul e în aceeași rețea Wi-Fi. De pe telefon nu se poate modifica nimic.</p>
+<div class="row"><button id="bPhone">Arată codul pentru telefon</button></div>
+<div id="phoneBox" hidden><div id="qr" class="qr"></div><p class="mute">Scanează codul cu camera telefonului sau deschide adresa:</p><pre id="phoneUrl"></pre></div><pre id="outPhone" hidden></pre></div>
+
+<div class="card" id="cApp" hidden><h2>Aplicația PARSIMONIA</h2><p class="mute">Dacă ai instalat aplicația pe telefon, deschide această pagină în ea ca să rămână salvată.</p>
+<div class="row"><a class="btn" id="aApp" href="#">Deschide în aplicație</a></div></div>
+
+<div class="row" id="rowQuit"><button id="bQuit">Închide programul</button></div>
+<p class="mute" id="noteBackup">Setările anterioare sunt salvate automat în settings.json.parsimonia-backup.</p>
+</main><script>
+const T=new URLSearchParams(location.search).get('t'),$=id=>document.getElementById(id);
+const api=async(p,b)=>(await fetch(p,{method:b?'POST':'GET',headers:{'X-Token':T,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined})).json();
+const show=(id,t)=>{const e=$(id);e.hidden=false;e.textContent=t};
+async function refresh(){const s=await api('/status');$('state').className='state'+(s.installed?' on':'');
+$('stateText').textContent=s.installed?'PARSIMONIA este instalat'+(s.since?' (din '+s.since+')':''):'PARSIMONIA nu este instalat';
+$('info').innerHTML=s.claudeFound?'Claude Code găsit în '+s.home:'<span class="warn">Nu am găsit Claude Code pe acest calculator ('+s.home+'). Pornește-l o dată, apoi revino.</span>';
+$('bRemove').disabled=!s.installed;
+if(s.phone){['cInstall','cPhone','rowQuit','noteBackup'].forEach(i=>$(i).hidden=true);$('info').textContent='Conectat la calculatorul tău.';
+if(!navigator.userAgent.includes('PARSIMONIA-App')){$('cApp').hidden=false;$('aApp').href='parsimonia://open?u='+encodeURIComponent(location.href)}}}
+$('bAdvise').onclick=async()=>{const t=$('tPrompt').value.trim();if(!t)return;const b=$('bAdvise');b.disabled=true;try{const r=await api('/advise',{text:t});
+if(r.ok){$('advBox').hidden=false;$('advPick').innerHTML='<strong>'+r.label+'</strong> → model <strong>'+r.model+'</strong>, efort <strong>'+r.effort+'</strong>';
+$('advWhy').textContent=r.why;const u=$('advWarn');u.textContent='';r.warnings.forEach(w=>{const li=document.createElement('li');li.textContent=w;u.appendChild(li)});
+$('advCmd').textContent=r.modelCommand+'\n'+r.effortCommand;$('advPrompt').textContent=r.prompt}}catch(e){}b.disabled=false};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('advPrompt').textContent);$('bCopy').textContent='Copiat'}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents($('advPrompt'));s.removeAllRanges();s.addRange(g)}};
+$('bPhone').onclick=async()=>{const b=$('bPhone');b.disabled=true;try{const r=await api('/phone',{});
+if(r.ok){$('outPhone').hidden=true;$('phoneBox').hidden=false;$('qr').innerHTML=r.svg;$('phoneUrl').textContent=r.url}else show('outPhone',r.text)}
+catch(e){show('outPhone','Eroare: programul nu mai răspunde. Pornește-l din nou.')}b.disabled=false};
+async function act(btn,body,out){const all=document.querySelectorAll('button');all.forEach(b=>b.disabled=true);
+try{const r=await api('/run',body);show(out,r.text||'(fără mesaj)');if(body.action==='install')$('next').hidden=!r.ok;if(body.action==='uninstall')$('next').hidden=true}
+catch(e){show(out,'Eroare: programul nu mai răspunde. Pornește-l din nou.')}all.forEach(b=>b.disabled=false);refresh()}
+$('bInstall').onclick=()=>act(0,{action:'install',deny:$('deny').checked,md:$('md').checked},'outInstall');
+$('bRemove').onclick=()=>{if(confirm('Sigur dezinstalezi PARSIMONIA?'))act(0,{action:'uninstall'},'outInstall')};
+$('bReport').onclick=()=>act(0,{action:'report'},'outReport');
+$('bQuit').onclick=async()=>{try{await api('/quit',{})}catch(e){}document.querySelector('main').innerHTML='<h1>PARSIMONIA</h1><p>Programul s-a închis. Poți închide această filă.</p>'};
+setInterval(()=>api('/status').catch(()=>{}),20000);refresh();
+</script></body></html>
