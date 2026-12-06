@@ -4,103 +4,275 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARSIMONIA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 108 108%27%3E%3Crect width=%27108%27 height=%27108%27 rx=%2724%27 fill=%27%231F6F54%27/%3E%3Cpath fill=%27%23fff%27 d=%27M36 28h12v52H36zM48 28h12a18 18 0 0 1 0 36H48V53h12a7 7 0 0 0 0-14H48z%27/%3E%3C/svg%3E">
 <meta name="description" content="Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi. / Fewer tokens used in Claude Code and cloud sessions, without changing how you work.">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--muted:#656d76;--line:#d8d4c8;--accent:#1f6f54;--on-accent:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9aa2ab;--line:#33383e;--accent:#4fb891;--on-accent:#10241c}}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--muted:#656d76;--line:#d8d4c8;--accent:#1f6f54;--on-accent:#fff;--tint:#e4efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9aa2ab;--line:#33383e;--accent:#4fb891;--on-accent:#10241c;--tint:#1d2e27}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-.wrap{max-width:880px;margin:0 auto;padding:0 1.25rem}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.25rem}
 a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
 header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:.75rem;padding-bottom:.75rem}
+header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem;padding-top:.5rem;padding-bottom:.5rem}
 .brand{font-weight:700;letter-spacing:.14em}
-button.lang{font:inherit;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3rem .8rem;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;align-items:center}
+nav a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+button.lang{background:transparent;border:1px solid var(--line);border-radius:6px;padding:.3rem .9rem;min-height:40px;cursor:pointer}
 button.lang:hover{border-color:var(--accent)}
-.hero{padding:4rem 0 3rem}
+.hero{padding:3.5rem 0 2.5rem}
 .hero h1{font-size:clamp(2.2rem,8vw,3.6rem);letter-spacing:.12em;margin:0 0 1rem;line-height:1.1}
-.hero p{font-size:1.2rem;max-width:36em;margin:0 0 1.75rem}
+.hero p.lead{font-size:1.2rem;max-width:36em;margin:0 0 1.5rem}
+.rule{height:4px;width:96px;background:var(--accent);border:0;border-radius:2px;margin:2rem 0 1.5rem}
 .btns{display:flex;flex-wrap:wrap;gap:.75rem}
-.btn{display:inline-block;padding:.65rem 1.3rem;border-radius:6px;border:2px solid var(--accent);text-decoration:none;font-weight:600}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1.3rem;border-radius:6px;border:2px solid var(--accent);text-decoration:none;font-weight:600}
 .btn.primary{background:var(--accent);color:var(--on-accent)}
 .btn.secondary{color:var(--accent);background:transparent}
+.strip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;max-width:44rem}
+.strip label{display:block;font-weight:600;margin-bottom:.4rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;align-items:center}
+.pill{display:inline-block;border:1px solid var(--accent);background:var(--tint);border-radius:999px;padding:.2rem .85rem;font-weight:600;transition:opacity .15s}
+.pill small{font-weight:400;color:var(--muted);margin-right:.35rem}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.55rem .75rem;min-height:44px}
+textarea{resize:vertical;min-height:7rem}
+input[type=text]:hover,textarea:hover,input[type=number]:hover{border-color:var(--accent)}
 section{padding:2.25rem 0;border-top:1px solid var(--line)}
-h2{font-size:1.5rem;margin:0 0 1.25rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem}
-.card h3{margin:0 0 .35rem;font-size:1.05rem}
+h2{font-size:1.5rem;margin:0 0 1rem}
+h3{margin:0 0 .35rem;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;min-width:0}
 .card p{margin:0;color:var(--muted)}
-ol.steps{list-style:none;counter-reset:s;margin:0 0 1rem;padding:0}
-ol.steps li{counter-increment:s;position:relative;padding:.4rem 0 .4rem 2.6rem}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:.3rem;width:1.9rem;height:1.9rem;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-align:center;line-height:1.65rem}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
-th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{background:transparent;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
 .note{color:var(--muted)}
+.honest{border-left:4px solid var(--accent);background:var(--tint);padding:.8rem 1rem;border-radius:0 6px 6px 0;margin:0 0 1.25rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;padding:.5rem 1rem;min-height:44px;cursor:pointer;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--accent);margin-bottom:-1px;border-bottom:1px solid var(--card)}
+.panel{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:1.25rem}
+.panel[hidden]{display:none}
+.fade{animation:fade .15s ease-out}
+@keyframes fade{from{opacity:.35}to{opacity:1}}
+.lbl{display:block;font-weight:600;margin-bottom:.35rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.chip,.b{background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:6px;padding:.4rem .9rem;min-height:40px;cursor:pointer;font-weight:600;text-align:left;transition:background .15s}
+.chip{border-radius:999px;font-weight:500}
+.chip:hover,.b:hover{background:var(--tint)}
+.b.solid{background:var(--accent);color:var(--on-accent)}
+.b.solid:hover{opacity:.9;background:var(--accent)}
+.res{margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem}
+.res[hidden]{display:none}
+.kv{display:grid;grid-template-columns:7rem 1fr;gap:.35rem 1rem;margin:0 0 1rem}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;min-width:0}
+ul.warn{margin:0;padding-left:1.2rem}
+ul.warn li{margin:.25rem 0}
+pre{margin:.4rem 0 .6rem;padding:.75rem .9rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:auto;max-width:100%;font:.875rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+pre.scroll{max-height:22rem}
+.sub{font-weight:600;margin:1rem 0 0}
+.counters{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.25rem;margin:.5rem 0}
+.counters .n{font-size:2.25rem;font-weight:700;line-height:1.1}
+.counters .arrow{color:var(--accent);font-size:1.75rem}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:.4rem 0 .9rem}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .15s;width:100%}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 1.1rem;padding:.6rem .9rem .9rem;min-width:0}
+legend{font-weight:600;padding:0 .4rem}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.6rem}
+.rc{display:flex;flex-direction:column;gap:.15rem;border:1px solid var(--line);border-radius:8px;padding:.6rem .75rem;cursor:pointer;min-height:44px;min-width:0;transition:border-color .15s,background .15s}
+.rc:hover{border-color:var(--accent)}
+.rc.on{border-color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.rc:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.rc input{accent-color:var(--accent);margin:0 .4rem 0 0}
+.rt{font-weight:600}
+.rp{color:var(--muted);font-size:.85rem}
+.rp strong{color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:.35rem}
+.seg label{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.3rem .9rem;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:600;transition:background .15s,border-color .15s}
+.seg label.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.hint{color:var(--muted);margin:.5rem 0 0;min-height:1.6em}
+.fl{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.fl input[type=range]{flex:1 1 12rem;min-width:0;accent-color:var(--accent);min-height:40px}
+.fl output{font-weight:600;min-width:6.5rem}
+.chk{display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer}
+.chk input{width:1.3rem;height:1.3rem;accent-color:var(--accent);flex:none;margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:0 1.5rem}
+ol.where{margin:.4rem 0 0;padding-left:1.3rem}
+ol.where li{margin:.3rem 0}
 ul.limits{padding-left:1.2rem;margin:0}
 ul.limits li{margin:.4rem 0}
 ul.docs{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.75rem}
-ul.docs a{display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.5rem 1rem;text-decoration:none;font-weight:600}
+ul.docs a{display:inline-flex;align-items:center;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.4rem 1rem;text-decoration:none;font-weight:600}
 footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.5rem 1rem;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw;z-index:5}
+#toast.show{opacity:1}
+@media (max-width:480px){.kv{grid-template-columns:1fr;gap:.1rem}.kv dd{margin-bottom:.6rem}.panel{padding:1rem .8rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
 <div class="wrap">
 <span class="brand">PARSIMONIA</span>
+<nav aria-label="Instrumente">
+<a href="#try" data-tab="adv" data-ro="Sfătuitor" data-en="Advisor">Sfătuitor</a>
+<a href="#try" data-tab="flt" data-ro="Filtru" data-en="Filter">Filtru</a>
+<a href="#try" data-tab="set" data-ro="Parametri" data-en="Settings">Parametri</a>
 <button class="lang" id="lang" type="button" aria-label="Română / English">EN</button>
+</nav>
 </div>
 </header>
 <main>
 <div class="wrap">
 <div class="hero">
 <h1>PARSIMONIA</h1>
-<p data-ro="Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi." data-en="Fewer tokens used in Claude Code and cloud sessions, without changing how you work.">Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi.</p>
+<p class="lead" data-ro="Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi." data-en="Fewer tokens used in Claude Code and cloud sessions, without changing how you work.">Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi.</p>
 <div class="btns">
 <a class="btn primary" href="https://github.com/chiuta/PARSIMONIA/releases" data-ro="Descarcă" data-en="Download">Descarcă</a>
 <a class="btn secondary" href="https://github.com/chiuta/PARSIMONIA" data-ro="Cod sursă" data-en="Source code">Cod sursă</a>
 </div>
+<hr class="rule">
+<div class="strip">
+<label for="quick" data-ro="Încearcă acum: scrie o cerere pentru Claude" data-en="Try it now: type a request for Claude">Încearcă acum: scrie o cerere pentru Claude</label>
+<input type="text" id="quick" autocomplete="off" placeholder="ex.: Redenumește tot în PARSIMONIA" data-ph-ro="ex.: Redenumește tot în PARSIMONIA" data-ph-en="e.g. Rename everything to PARSIMONIA">
+<div class="pills" aria-live="polite">
+<span class="pill" id="q-model"><small data-ro="Model" data-en="Model">Model</small><span id="q-model-v">-</span></span>
+<span class="pill" id="q-effort"><small data-ro="Efort" data-en="Effort">Efort</small><span id="q-effort-v">-</span></span>
+<button type="button" class="b" id="q-more" data-ro="Vezi detalii și promptul rescris" data-en="See details and the rewritten prompt">Vezi detalii și promptul rescris</button>
 </div>
+</div>
+</div>
+
+<section id="try" aria-labelledby="h-try">
+<h2 id="h-try" data-ro="Încearcă aici" data-en="Try it here">Încearcă aici</h2>
+<noscript><p class="honest">Instrumentele interactive au nevoie de JavaScript. / The interactive tools need JavaScript.</p></noscript>
+<div id="tools" hidden>
+<div class="tabs" role="tablist" id="tablist" aria-label="Instrumente">
+<button type="button" role="tab" id="tab-adv" aria-controls="pan-adv" aria-selected="true" tabindex="0" data-ro="Sfătuitor de prompt" data-en="Prompt advisor">Sfătuitor de prompt</button>
+<button type="button" role="tab" id="tab-flt" aria-controls="pan-flt" aria-selected="false" tabindex="-1" data-ro="Filtru de ieșire" data-en="Output filter">Filtru de ieșire</button>
+<button type="button" role="tab" id="tab-set" aria-controls="pan-set" aria-selected="false" tabindex="-1" data-ro="Parametri Claude" data-en="Claude settings">Parametri Claude</button>
+</div>
+
+<div class="panel" role="tabpanel" id="pan-adv" aria-labelledby="tab-adv">
+<label class="lbl" for="adv-in" data-ro="Cererea ta către Claude" data-en="Your request to Claude">Cererea ta către Claude</label>
+<textarea id="adv-in" placeholder="Scrie aici cererea..." data-ph-ro="Scrie aici cererea..." data-ph-en="Write your request here..."></textarea>
+<div class="row" role="group" aria-label="Exemple" data-al-ro="Exemple" data-al-en="Examples" id="chips"></div>
+<p class="hint" id="adv-hint" data-ro="Scrie sau alege un exemplu, iar recomandarea apare aici." data-en="Type or pick an example and the recommendation appears here.">Scrie sau alege un exemplu, iar recomandarea apare aici.</p>
+<div class="res" id="adv-res" hidden aria-live="polite">
+<dl class="kv">
+<dt data-ro="Tip" data-en="Type">Tip</dt><dd id="adv-type"></dd>
+<dt data-ro="Model" data-en="Model">Model</dt><dd><span class="pill" id="adv-model"></span></dd>
+<dt data-ro="Efort" data-en="Effort">Efort</dt><dd><span class="pill" id="adv-effort"></span></dd>
+<dt data-ro="De ce" data-en="Why">De ce</dt><dd id="adv-why"></dd>
+<dt data-ro="Avertismente" data-en="Warnings">Avertismente</dt><dd><ul class="warn" id="adv-warn"></ul></dd>
+</dl>
+<p class="sub" data-ro="Comenzi" data-en="Commands">Comenzi</p>
+<pre id="adv-cmds" tabindex="0" data-al-ro="Comenzi" data-al-en="Commands"></pre>
+<p class="sub" data-ro="Prompt rescris" data-en="Rewritten prompt">Prompt rescris</p>
+<pre id="adv-prompt" tabindex="0" data-al-ro="Prompt rescris" data-al-en="Rewritten prompt"></pre>
+<div class="row">
+<button type="button" class="b solid" data-copy="adv-prompt" data-ro="Copiază promptul" data-en="Copy the prompt">Copiază promptul</button>
+<button type="button" class="b" data-copy="adv-cmds" data-ro="Copiază comenzile" data-en="Copy the commands">Copiază comenzile</button>
+</div>
+</div>
+<p class="note" data-ro="Reguli locale pe cuvinte-cheie: un punct de plecare, nu un verdict." data-en="Local keyword rules: a starting point, not a verdict.">Reguli locale pe cuvinte-cheie: un punct de plecare, nu un verdict.</p>
+</div>
+
+<div class="panel" role="tabpanel" id="pan-flt" aria-labelledby="tab-flt" hidden>
+<p class="honest" data-ro="Nimic nu părăsește browserul: textul este procesat local, în această pagină, fără nicio trimitere în rețea." data-en="Nothing leaves your browser: the text is processed locally, on this page, with nothing sent over the network.">Nimic nu părăsește browserul: textul este procesat local, în această pagină, fără nicio trimitere în rețea.</p>
+<label class="lbl" for="flt-in" data-ro="Ieșirea unei comenzi (lipește-o aici)" data-en="A command's output (paste it here)">Ieșirea unei comenzi (lipește-o aici)</label>
+<textarea id="flt-in" spellcheck="false" placeholder="Lipește ieșirea unui build sau a unor teste..." data-ph-ro="Lipește ieșirea unui build sau a unor teste..." data-ph-en="Paste the output of a build or a test run..."></textarea>
+<div class="row">
+<button type="button" class="b solid" id="flt-sample" data-ro="Încarcă un exemplu" data-en="Load an example">Încarcă un exemplu</button>
+<button type="button" class="b" id="flt-clear" data-ro="Golește" data-en="Clear">Golește</button>
+</div>
+<div class="res" aria-live="polite">
+<div class="counters"><span><span class="n" id="flt-before">0</span> <span id="flt-before-u"></span></span><span class="arrow" aria-hidden="true">&rarr;</span><span><span class="n" id="flt-after">0</span> <span id="flt-after-u"></span></span></div>
+<div class="bar" aria-hidden="true"><i id="flt-bar"></i></div>
+<p class="hint" id="flt-note"></p>
+<p class="sub" data-ro="Ieșire filtrată" data-en="Filtered output">Ieșire filtrată</p>
+<pre class="scroll" id="flt-out" tabindex="0" data-al-ro="Ieșire filtrată" data-al-en="Filtered output"></pre>
+<div class="row"><button type="button" class="b" data-copy="flt-out" data-ro="Copiază" data-en="Copy">Copiază</button></div>
+</div>
+<p class="note" data-ro="Se elimină liniile de progres (Compiling, Downloading etc.). La ieșirile lungi rămân erorile cu context, începutul și finalul." data-en="Progress lines (Compiling, Downloading, etc.) are dropped. For long outputs, the errors with context, the beginning and the end are kept.">Se elimină liniile de progres (Compiling, Downloading etc.). La ieșirile lungi rămân erorile cu context, începutul și finalul.</p>
+</div>
+
+<div class="panel" role="tabpanel" id="pan-set" aria-labelledby="tab-set" hidden>
+<p class="honest" data-ro="Această pagină nu poate schimba setările din aplicația Claude. Ea produce fișierul, comenzile și textul pe care le aplici tu." data-en="This page cannot change the settings inside the Claude app. It produces the file, the commands and the text that you apply yourself.">Această pagină nu poate schimba setările din aplicația Claude. Ea produce fișierul, comenzile și textul pe care le aplici tu.</p>
+<form id="set-form" onsubmit="return false">
+<fieldset>
+<legend data-ro="Model" data-en="Model">Model</legend>
+<div class="cards3" id="models"></div>
+</fieldset>
+<fieldset>
+<legend data-ro="Efort" data-en="Effort">Efort</legend>
+<div class="seg" id="efforts"></div>
+<p class="hint" id="effort-desc" aria-live="polite"></p>
+</fieldset>
+<div class="two">
+<fieldset>
+<legend data-ro="Prag de compactare automată" data-en="Auto-compact threshold">Prag de compactare automată</legend>
+<div class="fl">
+<input type="range" id="compact" min="100000" max="1000000" step="50000" value="200000" aria-label="Prag de compactare" data-al-ro="Prag de compactare, în tokeni" data-al-en="Compaction threshold, in tokens">
+<output id="compact-v" for="compact"></output>
+</div>
+<label class="chk"><input type="checkbox" id="compact-off"><span data-ro="Nesetat (lasă valoarea implicită)" data-en="Unset (leave the default)">Nesetat (lasă valoarea implicită)</span></label>
+<p class="hint" data-ro="Contextul se compactează la acest număr de tokeni. Minim 100 000." data-en="The context is compacted at this number of tokens. Minimum 100,000.">Contextul se compactează la acest număr de tokeni. Minim 100 000.</p>
+</fieldset>
+<fieldset>
+<legend data-ro="Limita ieșirii comenzilor" data-en="Command output cap">Limita ieșirii comenzilor</legend>
+<label class="lbl" for="cap" data-ro="Caractere păstrate din ieșirea unei comenzi" data-en="Characters kept from a command's output">Caractere păstrate din ieșirea unei comenzi</label>
+<input type="number" id="cap" min="1000" max="150000" step="1000" value="20000" inputmode="numeric">
+<p class="hint" data-ro="Se limitează la 1000–150000. Gol sau 0 = nesetat." data-en="Clamped to 1000-150000. Empty or 0 = unset.">Se limitează la 1000–150000. Gol sau 0 = nesetat.</p>
+</fieldset>
+</div>
+<fieldset>
+<legend data-ro="Comutatoare" data-en="Switches">Comutatoare</legend>
+<label class="chk"><input type="checkbox" role="switch" id="sw-sug"><span data-ro="Fără sugestii de prompt" data-en="No prompt suggestions">Fără sugestii de prompt</span></label>
+<label class="chk"><input type="checkbox" role="switch" id="sw-recap"><span data-ro="Fără rezumat la revenirea în sesiune" data-en="No session recap when you return">Fără rezumat la revenirea în sesiune</span></label>
+<label class="chk"><input type="checkbox" role="switch" id="sw-deny"><span data-ro="Reguli de interzicere pentru fișiere generate (target, node_modules, lockfile-uri, *.min.js)" data-en="Deny rules for generated files (target, node_modules, lockfiles, *.min.js)">Reguli de interzicere pentru fișiere generate (target, node_modules, lockfile-uri, *.min.js)</span></label>
+<label class="chk"><input type="checkbox" role="switch" id="sw-hook"><span data-ro="Hook-ul de filtrare al kitului: doar dacă ai aplicat kitul în repository" data-en="The kit's filter hook: only if you have applied the kit in the repository">Hook-ul de filtrare al kitului: doar dacă ai aplicat kitul în repository</span></label>
+</fieldset>
+</form>
+
+<div class="res">
+<p class="sub" style="margin-top:0">settings.json</p>
+<pre class="scroll" id="set-json" tabindex="0" aria-label="settings.json"></pre>
+<div class="row">
+<button type="button" class="b solid" id="set-dl" data-ro="Descarcă settings.json" data-en="Download settings.json">Descarcă settings.json</button>
+<button type="button" class="b" data-copy="set-json" data-ro="Copiază" data-en="Copy">Copiază</button>
+</div>
+<p class="sub" data-ro="Comenzi pentru conversație" data-en="Chat commands">Comenzi pentru conversație</p>
+<pre id="set-cmds" tabindex="0" data-al-ro="Comenzi pentru conversație" data-al-en="Chat commands"></pre>
+<div class="row"><button type="button" class="b" data-copy="set-cmds" data-ro="Copiază" data-en="Copy">Copiază</button></div>
+<p class="sub" data-ro="Instrucțiuni globale (text în engleză)" data-en="Global instructions (text in English)">Instrucțiuni globale (text în engleză)</p>
+<pre class="scroll" id="set-instr" tabindex="0" style="white-space:pre-wrap" data-al-ro="Instrucțiuni globale" data-al-en="Global instructions"></pre>
+<div class="row"><button type="button" class="b" data-copy="set-instr" data-ro="Copiază" data-en="Copy">Copiază</button></div>
+<p class="sub" data-ro="Unde le pui" data-en="Where to put them">Unde le pui</p>
+<ol class="where">
+<li data-ro="settings.json: în folderul .claude/ al repository-ului, apoi îl comiți, ca să se aplice și în sesiunile din cloud." data-en="settings.json: in the repository's .claude/ folder, then commit it so it also applies in cloud sessions.">settings.json: în folderul .claude/ al repository-ului, apoi îl comiți, ca să se aplice și în sesiunile din cloud.</li>
+<li data-ro="Comenzile: le trimiți ca mesaje separate în conversație sau alegi modelul din selectorul aplicației." data-en="The commands: send them as separate messages in the conversation, or choose the model in the app's model selector.">Comenzile: le trimiți ca mesaje separate în conversație sau alegi modelul din selectorul aplicației.</li>
+<li data-ro="Instrucțiunile: Setări > Cowork > Instrucțiuni globale." data-en="The instructions: Settings > Cowork > Global instructions.">Instrucțiunile: Setări > Cowork > Instrucțiuni globale.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
 
 <section aria-labelledby="h-what">
 <h2 id="h-what" data-ro="Ce face" data-en="What it does">Ce face</h2>
 <div class="grid">
-<div class="card"><h3 data-ro="Filtru pe ieșirea comenzilor" data-en="Command output filter">Filtru pe ieșirea comenzilor</h3><p data-ro="Comenzile de build și de test trec printr-un filtru: dispar liniile de progres, iar ieșirile lungi se reduc la erori și rezumat. Ieșirea completă rămâne într-un jurnal local." data-en="Build and test commands pass through a filter: progress lines go away and long outputs shrink to errors and a summary. The full output stays in a local log.">Comenzile de build și de test trec printr-un filtru: dispar liniile de progres, iar ieșirile lungi se reduc la erori și rezumat. Ieșirea completă rămâne într-un jurnal local.</p></div>
+<div class="card"><h3 data-ro="Filtru pe ieșirea comenzilor" data-en="Command output filter">Filtru pe ieșirea comenzilor</h3><p data-ro="Elimină liniile de progres și reduce ieșirile lungi la erori și rezumat; ieșirea completă rămâne într-un jurnal local." data-en="Drops progress lines and reduces long outputs to errors and a summary; the full output stays in a local log.">Elimină liniile de progres și reduce ieșirile lungi la erori și rezumat; ieșirea completă rămâne într-un jurnal local.</p></div>
 <div class="card"><h3 data-ro="Subagenți ieftini" data-en="Cheap subagents">Subagenți ieftini</h3><p data-ro="scout, runner, translator și executor preiau căutările, rulările lungi, traducerile și execuția clară, în context separat." data-en="scout, runner, translator and executor take over searches, long runs, translations and well-specified execution, in a separate context.">scout, runner, translator și executor preiau căutările, rulările lungi, traducerile și execuția clară, în context separat.</p></div>
-<div class="card"><h3 data-ro="Sfătuitorul de prompt" data-en="Prompt advisor">Sfătuitorul de prompt</h3><p data-ro="Îți spune ce model și ce nivel de efort se potrivesc unei cereri și o rescrie cu obiectiv, loc, criteriu de final și limite." data-en="Tells you which model and effort level fit a request, and rewrites it with a goal, a place, a done-when and limits.">Îți spune ce model și ce nivel de efort se potrivesc unei cereri și o rescrie cu obiectiv, loc, criteriu de final și limite.</p></div>
-<div class="card"><h3 data-ro="Kit pentru sesiunile din cloud" data-en="Kit for cloud sessions">Kit pentru sesiunile din cloud</h3><p data-ro="Reguli, subagenți și setări comise în repository, aplicate dintr-o comandă sau cu fluxul apply-kit pentru toate repository-urile contului." data-en="Rules, subagents and settings committed to the repository, applied with one command or with the apply-kit workflow for all repositories of the account.">Reguli, subagenți și setări comise în repository, aplicate dintr-o comandă sau cu fluxul apply-kit pentru toate repository-urile contului.</p></div>
+<div class="card"><h3 data-ro="Sfătuitorul de prompt" data-en="Prompt advisor">Sfătuitorul de prompt</h3><p data-ro="Recomandă modelul și efortul potrivite unei cereri și o rescrie cu obiectiv, loc, criteriu de final și limite." data-en="Recommends the model and effort that fit a request and rewrites it with a goal, a place, a done-when and limits.">Recomandă modelul și efortul potrivite unei cereri și o rescrie cu obiectiv, loc, criteriu de final și limite.</p></div>
+<div class="card"><h3 data-ro="Kit pentru sesiunile din cloud" data-en="Kit for cloud sessions">Kit pentru sesiunile din cloud</h3><p data-ro="Reguli, subagenți și setări comise în repository, aplicate dintr-o comandă sau cu fluxul apply-kit." data-en="Rules, subagents and settings committed to the repository, applied with one command or with the apply-kit workflow.">Reguli, subagenți și setări comise în repository, aplicate dintr-o comandă sau cu fluxul apply-kit.</p></div>
 <div class="card"><h3 data-ro="Raport de consum" data-en="Usage report">Raport de consum</h3><p data-ro="Consumul pe zile și pe modele, din istoricul local, cu comparație înainte și după instalare." data-en="Usage by day and by model, from the local history, with a before and after comparison.">Consumul pe zile și pe modele, din istoricul local, cu comparație înainte și după instalare.</p></div>
-<div class="card"><h3 data-ro="Aplicații pentru telefon" data-en="Phone companion apps">Aplicații pentru telefon</h3><p data-ro="Pentru Android și iOS: arată starea și raportul de pe calculator, prin rețeaua locală, fără drept de modificare." data-en="For Android and iOS: show the status and report from the computer, over the local network, read-only.">Pentru Android și iOS: arată starea și raportul de pe calculator, prin rețeaua locală, fără drept de modificare.</p></div>
+<div class="card"><h3 data-ro="Aplicații pentru telefon" data-en="Phone companion apps">Aplicații pentru telefon</h3><p data-ro="Android și iOS: arată starea și raportul de pe calculator, prin rețeaua locală, fără drept de modificare." data-en="Android and iOS: show the status and report from the computer, over the local network, read-only.">Android și iOS: arată starea și raportul de pe calculator, prin rețeaua locală, fără drept de modificare.</p></div>
 </div>
-</section>
-
-<section aria-labelledby="h-start">
-<h2 id="h-start" data-ro="Cum începi" data-en="Getting started">Cum începi</h2>
-<ol class="steps">
-<li data-ro="Descarcă fișierul pentru sistemul tău de la Releases." data-en="Download the file for your system from Releases.">Descarcă fișierul pentru sistemul tău de la Releases.</li>
-<li data-ro="Dezarhivează și pornește programul cu dublu-clic." data-en="Unpack it and start the program with a double-click.">Dezarhivează și pornește programul cu dublu-clic.</li>
-<li data-ro="În pagina care se deschide în browser, apasă Instalează, apoi închide și redeschide Claude Code." data-en="On the page that opens in your browser, press Install (Instalează), then close and reopen Claude Code.">În pagina care se deschide în browser, apasă Instalează, apoi închide și redeschide Claude Code.</li>
-</ol>
-<p class="note" data-ro="Lucrezi în Cowork sau în sesiuni din cloud? Citește ghidul pentru cloud (cloud.html)." data-en="Using Cowork or cloud sessions? Read the cloud guide (cloud.html).">Lucrezi în Cowork sau în sesiuni din cloud? Citește ghidul pentru cloud (cloud.html).</p>
-</section>
-
-<section aria-labelledby="h-route">
-<h2 id="h-route" data-ro="Ce model și ce efort" data-en="Which model and effort">Ce model și ce efort</h2>
-<div class="tw">
-<table>
-<thead><tr><th scope="col" data-ro="Tip" data-en="Type">Tip</th><th scope="col" data-ro="Model" data-en="Model">Model</th><th scope="col" data-ro="Efort" data-en="Effort">Efort</th></tr></thead>
-<tbody>
-<tr><th scope="row" data-ro="Întrebare rapidă, lucru mecanic (redenumiri, traduceri, documentație)" data-en="Quick question, mechanical work (renames, translations, documentation)">Întrebare rapidă, lucru mecanic (redenumiri, traduceri, documentație)</th><td>Sonnet 5.5</td><td>low</td></tr>
-<tr><th scope="row" data-ro="Implementare clară" data-en="Clear implementation">Implementare clară</th><td>Sonnet 5.5</td><td>medium</td></tr>
-<tr><th scope="row" data-ro="Proiectare, aplicație nouă, replică clean-room" data-en="Design, new app, clean-room replica">Proiectare, aplicație nouă, replică clean-room</th><td>Opus 5.5</td><td>medium</td></tr>
-<tr><th scope="row" data-ro="Problemă grea (bug intermitent, performanță, securitate)" data-en="Hard problem (intermittent bug, performance, security)">Problemă grea (bug intermitent, performanță, securitate)</th><td>Opus 5.5</td><td>high</td></tr>
-</tbody>
-</table>
-</div>
-<p class="note" data-ro="Analiza folosește reguli locale pe cuvinte-cheie: este un punct de plecare, nu un verdict." data-en="The analysis uses local keyword rules: it is a starting point, not a verdict.">Analiza folosește reguli locale pe cuvinte-cheie: este un punct de plecare, nu un verdict.</p>
 </section>
 
 <section aria-labelledby="h-limits">
@@ -130,23 +302,217 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mute
 <a href="https://github.com/chiuta/PARSIMONIA">github.com/chiuta/PARSIMONIA</a>
 </div>
 </footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
 <script>
 (function(){
+var P=window.Parsimonia;
 var cur="ro";
-try{var s=localStorage.getItem("parsimonia-lang");if(s==="en"||s==="ro"){cur=s;}}catch(e){}
+try{var s0=localStorage.getItem("parsimonia-lang");if(s0==="en"||s0==="ro"){cur=s0;}}catch(e){}
+var T={
+ro:{none:"(nicio comandă)",lines:"linii",copied:"Copiat.",selected:"Selectat: apasă Ctrl+C.",noWarn:"Nicio avertizare.",
+ priceLabel:"preț de listă pe token, față de Sonnet",planNote:"planifică pe Opus, execută pe Sonnet",keepNote:"rămâne modelul ales în aplicație",
+ tokens:"tokeni",unset:"nesetat",
+ cutNote:"Ieșirea a fost redusă la erori, rezumat și final.",fullNote:"Ieșirea este sub 200 de linii după eliminarea liniilor de progres: se păstrează întreagă.",emptyNote:"Lipește o ieșire sau încarcă exemplul.",
+ effort:{"":"Nivelul de efort nu se modifică.",low:"low: raționament minim; pentru întrebări și lucru mecanic.",medium:"medium: echilibrat; pentru implementări clare.",high:"high: raționament mai adânc; pentru probleme grele.",xhigh:"xhigh: și mai mult raționament, pentru lucru foarte dificil.",max:"max: efort maxim. Nu este valid în settings.json, așa că se scrie ca variabilă de mediu."},
+ names:{"":"Neschimbat",haiku:"Haiku",sonnet:"Sonnet",opusplan:"Opus plan",opus:"Opus",fable:"Fable"},
+ effN:{"":"Neschimbat",low:"low",medium:"medium",high:"high",xhigh:"xhigh",max:"max"},
+ ex:["Redenumește tot în PARSIMONIA","Tradu README și interfața în 27 limbi","Vreau o aplicație nouă, clean-room, echivalentă cu ScanTailor, în Rust","Aplicația se blochează intermitent la salvare, nu înțeleg de ce"]},
+en:{none:"(no command)",lines:"lines",copied:"Copied.",selected:"Selected: press Ctrl+C.",noWarn:"No warnings.",
+ priceLabel:"list price per token, relative to Sonnet",planNote:"plans on Opus, executes on Sonnet",keepNote:"stays the model chosen in the app",
+ tokens:"tokens",unset:"unset",
+ cutNote:"The output was reduced to errors, a summary and the end.",fullNote:"The output is under 200 lines after dropping progress lines: it is kept whole.",emptyNote:"Paste an output or load the example.",
+ effort:{"":"The effort level is left unchanged.",low:"low: minimal reasoning; for questions and mechanical work.",medium:"medium: balanced; for clear implementations.",high:"high: deeper reasoning; for hard problems.",xhigh:"xhigh: even more reasoning, for very difficult work.",max:"max: maximum effort. Not valid in settings.json, so it is written as an environment variable."},
+ names:{"":"Unchanged",haiku:"Haiku",sonnet:"Sonnet",opusplan:"Opus plan",opus:"Opus",fable:"Fable"},
+ effN:{"":"Unchanged",low:"low",medium:"medium",high:"high",xhigh:"xhigh",max:"max"},
+ ex:["Rename everything to PARSIMONIA","Translate the README and the interface into 27 languages","I want a new clean-room app, equivalent to ScanTailor, in Rust","The app crashes intermittently on save, I don't understand why"]}
+};
+function $(id){return document.getElementById(id);}
+function all(sel){return document.querySelectorAll(sel);}
+function debounce(fn,ms){var h=null;return function(){clearTimeout(h);h=setTimeout(fn,ms);};}
+function flash(el){el.classList.remove("fade");void el.offsetWidth;el.classList.add("fade");}
+var toastT=null;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},1800);}
+
+/* ---- tabs ---- */
+var tabNames=["adv","flt","set"];
+function selectTab(n,focus){
+for(var i=0;i<tabNames.length;i++){
+var on=tabNames[i]===n,tb=$("tab-"+tabNames[i]),pn=$("pan-"+tabNames[i]);
+tb.setAttribute("aria-selected",on?"true":"false");tb.tabIndex=on?0:-1;
+if(on){pn.hidden=false;flash(pn);if(focus){tb.focus();}}else{pn.hidden=true;}
+}
+}
+$("tablist").addEventListener("click",function(e){var b=e.target.closest("[role=tab]");if(b){selectTab(b.id.slice(4),false);}});
+$("tablist").addEventListener("keydown",function(e){
+var idx=-1,i;
+for(i=0;i<tabNames.length;i++){if($("tab-"+tabNames[i]).getAttribute("aria-selected")==="true"){idx=i;}}
+var k=e.key,n=-1;
+if(k==="ArrowRight"){n=(idx+1)%3;}else if(k==="ArrowLeft"){n=(idx+2)%3;}else if(k==="Home"){n=0;}else if(k==="End"){n=2;}
+if(n>=0){e.preventDefault();selectTab(tabNames[n],true);}
+});
+var navs=all("nav a[data-tab]");
+for(var ni=0;ni<navs.length;ni++){navs[ni].addEventListener("click",function(){selectTab(this.getAttribute("data-tab"),false);});}
+
+/* ---- advisor ---- */
+var lastAdv=null;
+function renderQuick(){
+var v=$("quick").value.trim();
+if(!v){$("q-model-v").textContent="-";$("q-effort-v").textContent="-";return;}
+var a=P.advise(v,cur);
+$("q-model-v").textContent=a.model;$("q-effort-v").textContent=a.effort;
+}
+function renderAdvisor(){
+var v=$("adv-in").value.trim();
+if(!v){$("adv-res").hidden=true;$("adv-hint").hidden=false;lastAdv=null;return;}
+var a=P.advise(v,cur);lastAdv=a;
+$("adv-hint").hidden=true;$("adv-res").hidden=false;
+$("adv-type").textContent=a.label;
+$("adv-model").textContent=a.model;$("adv-effort").textContent=a.effort;
+$("adv-why").textContent=a.why;
+var ul=$("adv-warn");ul.textContent="";
+var ws=a.warnings.length?a.warnings:[T[cur].noWarn];
+for(var i=0;i<ws.length;i++){var li=document.createElement("li");li.textContent=ws[i];ul.appendChild(li);}
+$("adv-cmds").textContent=a.modelCommand+"\n"+a.effortCommand;
+$("adv-prompt").textContent=a.prompt;
+flash($("adv-res"));
+}
+function renderChips(){
+var box=$("chips");box.textContent="";
+T[cur].ex.forEach(function(txt){
+var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=txt;
+b.addEventListener("click",function(){$("adv-in").value=txt;renderAdvisor();$("adv-in").focus();});
+box.appendChild(b);
+});
+}
+var dAdv=debounce(renderAdvisor,150),dQuick=debounce(renderQuick,150);
+$("adv-in").addEventListener("input",dAdv);
+$("quick").addEventListener("input",dQuick);
+$("q-more").addEventListener("click",function(){
+var v=$("quick").value;if(v.trim()){$("adv-in").value=v;}
+selectTab("adv",false);renderAdvisor();$("try").scrollIntoView();
+});
+
+/* ---- filter ---- */
+function renderFilter(){
+var v=$("flt-in").value,t=T[cur];
+if(!v.trim()){
+$("flt-before").textContent="0";$("flt-after").textContent="0";$("flt-bar").style.width="100%";$("flt-out").textContent="";$("flt-note").textContent=t.emptyNote;return;
+}
+var r=P.trim(v);
+$("flt-before").textContent=String(r.before);$("flt-after").textContent=String(r.after);
+$("flt-bar").style.width=(r.before>0?Math.max(1,Math.min(100,r.after/r.before*100)):100)+"%";
+$("flt-out").textContent=r.text;
+$("flt-note").textContent=r.cut?t.cutNote:t.fullNote;
+}
+var dFlt=debounce(renderFilter,150);
+$("flt-in").addEventListener("input",dFlt);
+$("flt-sample").addEventListener("click",function(){$("flt-in").value=P.sampleBuildOutput();renderFilter();flash($("flt-out"));});
+$("flt-clear").addEventListener("click",function(){$("flt-in").value="";renderFilter();$("flt-in").focus();});
+
+/* ---- settings ---- */
+var MODELS=["","haiku","sonnet","opusplan","opus","fable"],EFFORTS=["","low","medium","high","xhigh","max"];
+function buildForm(){
+var m=$("models");
+MODELS.forEach(function(v,i){
+var l=document.createElement("label");l.className="rc";
+var inp=document.createElement("input");inp.type="radio";inp.name="model";inp.value=v;if(i===0){inp.checked=true;}
+var t=document.createElement("span");t.className="rt";t.setAttribute("data-k","m:"+v);
+var p=document.createElement("span");p.className="rp";
+var pl=document.createElement("span");pl.className="rpl";var pv=document.createElement("strong");pv.className="rpv";
+p.appendChild(pl);p.appendChild(document.createTextNode(" "));p.appendChild(pv);
+var top=document.createElement("span");top.appendChild(inp);top.appendChild(t);
+l.appendChild(top);l.appendChild(p);m.appendChild(l);
+});
+var e=$("efforts");
+EFFORTS.forEach(function(v,i){
+var l=document.createElement("label");
+var inp=document.createElement("input");inp.type="radio";inp.name="effort";inp.value=v;if(i===0){inp.checked=true;}
+var t=document.createElement("span");t.setAttribute("data-k","e:"+v);
+l.appendChild(inp);l.appendChild(t);e.appendChild(l);
+});
+}
+function fmtNum(n){return String(n).replace(".",cur==="ro"?",":".");}
+function fmtInt(n){return Number(n).toLocaleString(cur==="ro"?"ro-RO":"en-US");}
+function checked(name){var c=document.querySelector("input[name="+name+"]:checked");return c?c.value:"";}
+function renderSettings(){
+var t=T[cur],i;
+var rcs=all("#models .rc"),sl=all("#efforts label");
+for(i=0;i<rcs.length;i++){
+var v=MODELS[i];rcs[i].className="rc"+(checked("model")===v?" on":"");
+rcs[i].querySelector(".rt").textContent=t.names[v];
+var pr=P.relativePrice(v),pl=rcs[i].querySelector(".rpl"),pv=rcs[i].querySelector(".rpv");
+if(pr!==null){pl.textContent=t.priceLabel+":";pv.textContent=fmtNum(pr)+"×";}
+else{pl.textContent=v==="opusplan"?t.planNote:t.keepNote;pv.textContent="";}
+}
+for(i=0;i<sl.length;i++){
+var ev=EFFORTS[i];sl[i].className=checked("effort")===ev?"on":"";
+sl[i].querySelector("span").textContent=t.effN[ev];
+}
+$("effort-desc").textContent=t.effort[checked("effort")];
+var off=$("compact-off").checked;$("compact").disabled=off;
+$("compact-v").textContent=off?t.unset:fmtInt($("compact").value)+" "+t.tokens;
+var capRaw=parseInt($("cap").value,10);
+var cfg={model:checked("model"),effort:checked("effort"),compactAt:off?0:Number($("compact").value),outputCap:isNaN(capRaw)?0:capRaw,
+noSuggestions:$("sw-sug").checked,noRecap:$("sw-recap").checked,deny:$("sw-deny").checked,hook:$("sw-hook").checked};
+$("set-json").textContent=JSON.stringify(P.buildSettings(cfg),null,2);
+var cmds=P.buildCommands(cfg);
+$("set-cmds").textContent=cmds.length?cmds.join("\n"):t.none;
+$("set-instr").textContent=P.buildInstructions(cfg);
+}
+$("set-form").addEventListener("input",renderSettings);
+$("set-form").addEventListener("change",renderSettings);
+$("set-dl").addEventListener("click",function(){
+var blob=new Blob([$("set-json").textContent+"\n"],{type:"application/json"});
+var u=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=u;a.download="settings.json";document.body.appendChild(a);a.click();document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(u);},1000);
+});
+
+/* ---- copy ---- */
+function selectNode(el){
+try{var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);toast(T[cur].selected);}catch(e){}
+}
+function copyFrom(el){
+var txt=el.textContent;
+function ok(){toast(T[cur].copied);}
+function fb(){
+try{
+var ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");
+ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";
+document.body.appendChild(ta);ta.select();
+var done=document.execCommand("copy");document.body.removeChild(ta);
+if(done){ok();}else{selectNode(el);}
+}catch(e){selectNode(el);}
+}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+}
+document.addEventListener("click",function(e){
+var b=e.target.closest("[data-copy]");if(b){copyFrom($(b.getAttribute("data-copy")));}
+});
+
+/* ---- language ---- */
 function apply(l){
 cur=l;
 document.documentElement.lang=l;
-var els=document.querySelectorAll("[data-"+l+"]");
-for(var i=0;i<els.length;i++){els[i].textContent=els[i].getAttribute("data-"+l);}
-document.getElementById("lang").textContent=l==="ro"?"EN":"RO";
+var els=all("[data-"+l+"]"),i;
+for(i=0;i<els.length;i++){els[i].textContent=els[i].getAttribute("data-"+l);}
+var ph=all("[data-ph-"+l+"]");
+for(i=0;i<ph.length;i++){ph[i].setAttribute("placeholder",ph[i].getAttribute("data-ph-"+l));}
+var al=all("[data-al-"+l+"]");
+for(i=0;i<al.length;i++){al[i].setAttribute("aria-label",al[i].getAttribute("data-al-"+l));}
+$("lang").textContent=l==="ro"?"EN":"RO";
+$("flt-before-u").textContent=T[l].lines;$("flt-after-u").textContent=T[l].lines;
+renderChips();renderQuick();renderAdvisor();renderFilter();renderSettings();
 }
-document.getElementById("lang").addEventListener("click",function(){
+$("lang").addEventListener("click",function(){
 var n=cur==="ro"?"en":"ro";
 apply(n);
 try{localStorage.setItem("parsimonia-lang",n);}catch(e){}
 });
+buildForm();
 apply(cur);
+$("tools").hidden=false;
 })();
 </script>
 </body>
