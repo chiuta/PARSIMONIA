@@ -3,6 +3,8 @@
 Mai puțini tokeni consumați în Claude Code, fără să schimbi felul în care lucrezi.
 Un singur executabil, fără dependențe (nu are nevoie de Node.js, Python sau terminal). Licență: Apache-2.0.
 
+Prezentare și documentație: [chiuta.github.io/PARSIMONIA](https://chiuta.github.io/PARSIMONIA/) · [ghid](docs/ghid.md) · [cloud](docs/cloud.md) · [întrebări](docs/intrebari.md)
+
 ## Instalare pentru utilizatori
 
 Descarcă de la [Releases](../../releases) fișierul pentru sistemul tău:

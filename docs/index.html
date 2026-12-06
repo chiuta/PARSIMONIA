@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARSIMONIA</title>
+<meta name="description" content="Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi. / Fewer tokens used in Claude Code and cloud sessions, without changing how you work.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--muted:#656d76;--line:#d8d4c8;--accent:#1f6f54;--on-accent:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9aa2ab;--line:#33383e;--accent:#4fb891;--on-accent:#10241c}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 1.25rem}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:.75rem;padding-bottom:.75rem}
+.brand{font-weight:700;letter-spacing:.14em}
+button.lang{font:inherit;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3rem .8rem;cursor:pointer}
+button.lang:hover{border-color:var(--accent)}
+.hero{padding:4rem 0 3rem}
+.hero h1{font-size:clamp(2.2rem,8vw,3.6rem);letter-spacing:.12em;margin:0 0 1rem;line-height:1.1}
+.hero p{font-size:1.2rem;max-width:36em;margin:0 0 1.75rem}
+.btns{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-block;padding:.65rem 1.3rem;border-radius:6px;border:2px solid var(--accent);text-decoration:none;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.secondary{color:var(--accent);background:transparent}
+section{padding:2.25rem 0;border-top:1px solid var(--line)}
+h2{font-size:1.5rem;margin:0 0 1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem}
+.card h3{margin:0 0 .35rem;font-size:1.05rem}
+.card p{margin:0;color:var(--muted)}
+ol.steps{list-style:none;counter-reset:s;margin:0 0 1rem;padding:0}
+ol.steps li{counter-increment:s;position:relative;padding:.4rem 0 .4rem 2.6rem}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:.3rem;width:1.9rem;height:1.9rem;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-align:center;line-height:1.65rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:transparent;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.note{color:var(--muted)}
+ul.limits{padding-left:1.2rem;margin:0}
+ul.limits li{margin:.4rem 0}
+ul.docs{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.75rem}
+ul.docs a{display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.5rem 1rem;text-decoration:none;font-weight:600}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<span class="brand">PARSIMONIA</span>
+<button class="lang" id="lang" type="button" aria-label="Română / English">EN</button>
+</div>
+</header>
+<main>
+<div class="wrap">
+<div class="hero">
+<h1>PARSIMONIA</h1>
+<p data-ro="Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi." data-en="Fewer tokens used in Claude Code and cloud sessions, without changing how you work.">Mai puțini tokeni consumați în Claude Code și în sesiunile din cloud, fără să schimbi felul în care lucrezi.</p>
+<div class="btns">
+<a class="btn primary" href="https://github.com/chiuta/PARSIMONIA/releases" data-ro="Descarcă" data-en="Download">Descarcă</a>
+<a class="btn secondary" href="https://github.com/chiuta/PARSIMONIA" data-ro="Cod sursă" data-en="Source code">Cod sursă</a>
+</div>
+</div>
+
+<section aria-labelledby="h-what">
+<h2 id="h-what" data-ro="Ce face" data-en="What it does">Ce face</h2>
+<div class="grid">
+<div class="card"><h3 data-ro="Filtru pe ieșirea comenzilor" data-en="Command output filter">Filtru pe ieșirea comenzilor</h3><p data-ro="Comenzile de build și de test trec printr-un filtru: dispar liniile de progres, iar ieșirile lungi se reduc la erori și rezumat. Ieșirea completă rămâne într-un jurnal local." data-en="Build and test commands pass through a filter: progress lines go away and long outputs shrink to errors and a summary. The full output stays in a local log.">Comenzile de build și de test trec printr-un filtru: dispar liniile de progres, iar ieșirile lungi se reduc la erori și rezumat. Ieșirea completă rămâne într-un jurnal local.</p></div>
+<div class="card"><h3 data-ro="Subagenți ieftini" data-en="Cheap subagents">Subagenți ieftini</h3><p data-ro="scout, runner, translator și executor preiau căutările, rulările lungi, traducerile și execuția clară, în context separat." data-en="scout, runner, translator and executor take over searches, long runs, translations and well-specified execution, in a separate context.">scout, runner, translator și executor preiau căutările, rulările lungi, traducerile și execuția clară, în context separat.</p></div>
+<div class="card"><h3 data-ro="Sfătuitorul de prompt" data-en="Prompt advisor">Sfătuitorul de prompt</h3><p data-ro="Îți spune ce model și ce nivel de efort se potrivesc unei cereri și o rescrie cu obiectiv, loc, criteriu de final și limite." data-en="Tells you which model and effort level fit a request, and rewrites it with a goal, a place, a done-when and limits.">Îți spune ce model și ce nivel de efort se potrivesc unei cereri și o rescrie cu obiectiv, loc, criteriu de final și limite.</p></div>
+<div class="card"><h3 data-ro="Kit pentru sesiunile din cloud" data-en="Kit for cloud sessions">Kit pentru sesiunile din cloud</h3><p data-ro="Reguli, subagenți și setări comise în repository, aplicate dintr-o comandă sau cu fluxul apply-kit pentru toate repository-urile contului." data-en="Rules, subagents and settings committed to the repository, applied with one command or with the apply-kit workflow for all repositories of the account.">Reguli, subagenți și setări comise în repository, aplicate dintr-o comandă sau cu fluxul apply-kit pentru toate repository-urile contului.</p></div>
+<div class="card"><h3 data-ro="Raport de consum" data-en="Usage report">Raport de consum</h3><p data-ro="Consumul pe zile și pe modele, din istoricul local, cu comparație înainte și după instalare." data-en="Usage by day and by model, from the local history, with a before and after comparison.">Consumul pe zile și pe modele, din istoricul local, cu comparație înainte și după instalare.</p></div>
+<div class="card"><h3 data-ro="Aplicații pentru telefon" data-en="Phone companion apps">Aplicații pentru telefon</h3><p data-ro="Pentru Android și iOS: arată starea și raportul de pe calculator, prin rețeaua locală, fără drept de modificare." data-en="For Android and iOS: show the status and report from the computer, over the local network, read-only.">Pentru Android și iOS: arată starea și raportul de pe calculator, prin rețeaua locală, fără drept de modificare.</p></div>
+</div>
+</section>
+
+<section aria-labelledby="h-start">
+<h2 id="h-start" data-ro="Cum începi" data-en="Getting started">Cum începi</h2>
+<ol class="steps">
+<li data-ro="Descarcă fișierul pentru sistemul tău de la Releases." data-en="Download the file for your system from Releases.">Descarcă fișierul pentru sistemul tău de la Releases.</li>
+<li data-ro="Dezarhivează și pornește programul cu dublu-clic." data-en="Unpack it and start the program with a double-click.">Dezarhivează și pornește programul cu dublu-clic.</li>
+<li data-ro="În pagina care se deschide în browser, apasă Instalează, apoi închide și redeschide Claude Code." data-en="On the page that opens in your browser, press Install (Instalează), then close and reopen Claude Code.">În pagina care se deschide în browser, apasă Instalează, apoi închide și redeschide Claude Code.</li>
+</ol>
+<p class="note" data-ro="Lucrezi în Cowork sau în sesiuni din cloud? Citește ghidul pentru cloud (cloud.html)." data-en="Using Cowork or cloud sessions? Read the cloud guide (cloud.html).">Lucrezi în Cowork sau în sesiuni din cloud? Citește ghidul pentru cloud (cloud.html).</p>
+</section>
+
+<section aria-labelledby="h-route">
+<h2 id="h-route" data-ro="Ce model și ce efort" data-en="Which model and effort">Ce model și ce efort</h2>
+<div class="tw">
+<table>
+<thead><tr><th scope="col" data-ro="Tip" data-en="Type">Tip</th><th scope="col" data-ro="Model" data-en="Model">Model</th><th scope="col" data-ro="Efort" data-en="Effort">Efort</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-ro="Întrebare rapidă, lucru mecanic (redenumiri, traduceri, documentație)" data-en="Quick question, mechanical work (renames, translations, documentation)">Întrebare rapidă, lucru mecanic (redenumiri, traduceri, documentație)</th><td>Sonnet 5.5</td><td>low</td></tr>
+<tr><th scope="row" data-ro="Implementare clară" data-en="Clear implementation">Implementare clară</th><td>Sonnet 5.5</td><td>medium</td></tr>
+<tr><th scope="row" data-ro="Proiectare, aplicație nouă, replică clean-room" data-en="Design, new app, clean-room replica">Proiectare, aplicație nouă, replică clean-room</th><td>Opus 5.5</td><td>medium</td></tr>
+<tr><th scope="row" data-ro="Problemă grea (bug intermitent, performanță, securitate)" data-en="Hard problem (intermittent bug, performance, security)">Problemă grea (bug intermitent, performanță, securitate)</th><td>Opus 5.5</td><td>high</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note" data-ro="Analiza folosește reguli locale pe cuvinte-cheie: este un punct de plecare, nu un verdict." data-en="The analysis uses local keyword rules: it is a starting point, not a verdict.">Analiza folosește reguli locale pe cuvinte-cheie: este un punct de plecare, nu un verdict.</p>
+</section>
+
+<section aria-labelledby="h-limits">
+<h2 id="h-limits" data-ro="Limite, spuse direct" data-en="Limits, stated plainly">Limite, spuse direct</h2>
+<ul class="limits">
+<li data-ro="Nicio economie nu a fost măsurată pe lucru real. Raportul de consum te ajută să o măsori singur." data-en="No saving has been measured on real work. The usage report helps you measure it yourself.">Nicio economie nu a fost măsurată pe lucru real. Raportul de consum te ajută să o măsori singur.</li>
+<li data-ro="Raportul vede doar Claude Code de pe calculatorul respectiv, nu sesiunile din cloud și nici Cowork." data-en="The report sees only Claude Code on that computer, not cloud sessions or Cowork.">Raportul vede doar Claude Code de pe calculatorul respectiv, nu sesiunile din cloud și nici Cowork.</li>
+<li data-ro="Executabilele nu sunt semnate digital." data-en="The binaries are unsigned.">Executabilele nu sunt semnate digital.</li>
+<li data-ro="Versiunea iOS este nesemnată și se instalează doar prin semnare proprie." data-en="The iOS build is unsigned and can only be installed by signing it yourself.">Versiunea iOS este nesemnată și se instalează doar prin semnare proprie.</li>
+<li data-ro="Sfătuitorul folosește reguli pe cuvinte-cheie și nu înțelege sensul cererii." data-en="The advisor uses keyword rules and does not understand the meaning of a request.">Sfătuitorul folosește reguli pe cuvinte-cheie și nu înțelege sensul cererii.</li>
+</ul>
+</section>
+
+<section aria-labelledby="h-docs">
+<h2 id="h-docs" data-ro="Documentație" data-en="Documentation">Documentație</h2>
+<ul class="docs">
+<li><a href="ghid.html" data-ro="Ghid de instalare și utilizare" data-en="Installation and use guide (Romanian)">Ghid de instalare și utilizare</a></li>
+<li><a href="cloud.html" data-ro="Cowork și sesiuni din cloud" data-en="Cowork and cloud sessions (Romanian)">Cowork și sesiuni din cloud</a></li>
+<li><a href="intrebari.html" data-ro="Întrebări și limite" data-en="FAQ and limits (Romanian)">Întrebări și limite</a></li>
+</ul>
+</section>
+</div>
+</main>
+<footer>
+<div class="wrap">
+<span data-ro="Licență Apache-2.0." data-en="License: Apache-2.0.">Licență Apache-2.0.</span>
+<a href="https://github.com/chiuta/PARSIMONIA">github.com/chiuta/PARSIMONIA</a>
+</div>
+</footer>
+<script>
+(function(){
+var cur="ro";
+try{var s=localStorage.getItem("parsimonia-lang");if(s==="en"||s==="ro"){cur=s;}}catch(e){}
+function apply(l){
+cur=l;
+document.documentElement.lang=l;
+var els=document.querySelectorAll("[data-"+l+"]");
+for(var i=0;i<els.length;i++){els[i].textContent=els[i].getAttribute("data-"+l);}
+document.getElementById("lang").textContent=l==="ro"?"EN":"RO";
+}
+document.getElementById("lang").addEventListener("click",function(){
+var n=cur==="ro"?"en":"ro";
+apply(n);
+try{localStorage.setItem("parsimonia-lang",n);}catch(e){}
+});
+apply(cur);
+})();
+</script>
+</body>
+</html>
