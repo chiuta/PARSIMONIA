@@ -70,6 +70,15 @@ Apoi comite folderul `.claude`. Kitul conține regulile de economie (`.claude/ru
 vibe coding cu implementare clean-room), subagenții `scout`, `runner` și `translator`, filtrul pentru ieșirea
 comenzilor (scripturi Node) și setările: reguli `deny`, plafon pe ieșirea comenzilor, compactare automată la 200 000 de tokeni.
 
+Pentru toate repository-urile contului dintr-o singură mișcare, fără consum Claude, folosește fluxul
+**apply-kit** din fila Actions a acestui repo:
+
+1. Creează un token personal „fine-grained” cu permisiunea *Contents: Read and write* pe repository-urile vizate.
+2. Salvează-l ca secret cu numele `KIT_TOKEN` (Settings > Secrets and variables > Actions).
+3. Actions > apply-kit > Run workflow. Lasă câmpul gol pentru toate repository-urile sau scrie nume separate prin spațiu.
+
+Același flux, rulat din nou, actualizează kitul peste tot după o versiune nouă sau îl scoate (bifa „remove”).
+
 Într-o conversație fără repository atașat nu se încarcă nimic din toate acestea; acolo contează doar modelul,
 nivelul de efort, conectorii activi și instrucțiunile globale din setările aplicației.
 

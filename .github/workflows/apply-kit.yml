@@ -1,0 +1,69 @@
+name: apply-kit
+
+# Applies (or removes) the cloud kit in other repositories of this account, on GitHub's
+# machines: no Claude usage. Needs a secret named KIT_TOKEN: a fine-grained personal access
+# token with "Contents: Read and write" on the repositories to change.
+on:
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: "Repository names separated by spaces. Empty = every repository of this account."
+        required: false
+        default: ""
+      remove:
+        description: "Remove the kit instead of applying it"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Apply the kit
+        env:
+          GH_TOKEN: ${{ secrets.KIT_TOKEN }}
+          REPOS: ${{ inputs.repos }}
+          REMOVE: ${{ inputs.remove }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::Secret KIT_TOKEN is missing (Settings > Secrets and variables > Actions)."; exit 1; fi
+          if [ -z "$REPOS" ]; then
+            REPOS=$(gh repo list "$OWNER" --limit 1000 --no-archived --source --json name,isEmpty -q '.[] | select(.isEmpty | not) | .name')
+          fi
+          self="${GITHUB_REPOSITORY#*/}"
+          kit="$GITHUB_WORKSPACE/cloud/apply.mjs"
+          done_count=0; same=0; failed=0
+          for name in $REPOS; do
+            [ "$name" = "$self" ] && continue
+            dir=$(mktemp -d)
+            if ! git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${OWNER}/${name}" "$dir" 2>/dev/null; then
+              echo "FAILED  $name (clone)"; failed=$((failed+1)); continue
+            fi
+            if [ "$REMOVE" = "true" ]; then
+              node "$kit" "$dir" --remove >/dev/null && msg="Remove PARSIMONIA kit (.claude/)"
+            else
+              node "$kit" "$dir" >/dev/null && msg="Update PARSIMONIA kit for cloud sessions (.claude/)"
+            fi
+            cd "$dir"
+            git add -u .claude 2>/dev/null || true
+            # -f because some repositories ignore .claude as a whole
+            for f in .claude/settings.json .claude/rules/parsimonia.md .claude/parsimonia/hook.mjs .claude/parsimonia/trim.mjs \
+                     .claude/agents/scout.md .claude/agents/runner.md .claude/agents/translator.md .claude/agents/executor.md; do
+              [ -f "$f" ] && git add -f "$f"
+            done
+            if git diff --cached --quiet; then
+              echo "same    $name"; same=$((same+1))
+            elif git -c user.name="Alexio" -c user.email="alexio@trom.tf" commit -q -m "$msg" && git push -q; then
+              echo "changed $name"; done_count=$((done_count+1))
+            else
+              echo "FAILED  $name (push)"; failed=$((failed+1))
+            fi
+            cd "$GITHUB_WORKSPACE"; rm -rf "$dir"
+          done
+          echo "Changed: $done_count, unchanged: $same, failed: $failed" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$failed" -eq 0 ]
