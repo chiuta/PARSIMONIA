@@ -2,10 +2,15 @@ plugins {
     id("com.android.application")
 }
 
-// Signing: set PARSIMONIA_KEYSTORE (+ _PASSWORD, _ALIAS, _KEY_PASSWORD) to use a private key.
-// Without them the build uses the keystore committed in this repo, whose password is public:
-// it only keeps the signature stable between builds so updates install over each other.
-val privateStore: String? = System.getenv("PARSIMONIA_KEYSTORE")
+// Release signing comes ONLY from environment variables: PARSIMONIA_KEYSTORE (path), PARSIMONIA_KEYSTORE_PASSWORD,
+// PARSIMONIA_KEYSTORE_ALIAS, PARSIMONIA_KEYSTORE_KEY_PASSWORD. Without them the build is signed with the Android
+// debug key and named "PARSIMONIA-test-INSECURE.apk": never distribute it. No key is kept in the repository.
+val ksPath: String? = System.getenv("PARSIMONIA_KEYSTORE")
+val ksStorePass: String? = System.getenv("PARSIMONIA_KEYSTORE_PASSWORD")
+val ksAlias: String? = System.getenv("PARSIMONIA_KEYSTORE_ALIAS")
+val ksKeyPass: String? = System.getenv("PARSIMONIA_KEYSTORE_KEY_PASSWORD")
+val hasReleaseKey = !ksPath.isNullOrBlank() && file(ksPath).isFile &&
+    !ksStorePass.isNullOrEmpty() && !ksKeyPass.isNullOrEmpty() && !ksAlias.isNullOrBlank()
 
 android {
     namespace = "tf.trom.parsimonia"
@@ -20,18 +25,31 @@ android {
     }
 
     signingConfigs {
-        create("shared") {
-            storeFile = if (privateStore != null) file(privateStore) else rootProject.file("parsimonia-public.keystore")
-            storePassword = System.getenv("PARSIMONIA_KEYSTORE_PASSWORD") ?: "parsimonia"
-            keyAlias = System.getenv("PARSIMONIA_KEYSTORE_ALIAS") ?: "parsimonia"
-            keyPassword = System.getenv("PARSIMONIA_KEYSTORE_KEY_PASSWORD") ?: "parsimonia"
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(ksPath!!)
+                storePassword = ksStorePass
+                keyAlias = ksAlias
+                keyPassword = ksKeyPass
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+        }
+    }
+
+    if (!hasReleaseKey) {
+        applicationVariants.all {
+            if (buildType.name == "release") {
+                outputs.all {
+                    (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+                        "PARSIMONIA-test-INSECURE.apk"
+                }
+            }
         }
     }
 

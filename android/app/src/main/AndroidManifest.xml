@@ -3,7 +3,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Cleartext is required: the desktop program serves plain HTTP on the local network. -->
+    <!-- Cleartext stays enabled on purpose: the desktop program serves plain HTTP on the user's LAN, at an
+         address typed by the user. Android's network security config cannot whitelist IP ranges (only host names),
+         so a config limited to the LAN is not possible; MainActivity instead accepts only http:// addresses of
+         private/loopback hosts (PRIVATE_HOST check) and blocks navigation away from that host. -->
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"

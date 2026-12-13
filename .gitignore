@@ -11,3 +11,9 @@ ios/build/
 ios/*.xcodeproj/
 ios/Info.plist
 ios/Payload/
+
+# Never commit signing keys
+*.jks
+*.keystore
+*.p12
+*.pfx

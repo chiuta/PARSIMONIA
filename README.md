@@ -131,6 +131,16 @@ cargo build --release
 Un tag `v*` împins pe GitHub construiește și publică automat pachetele pentru toate platformele
 (`.github/workflows/build.yml`: Ubuntu 26.04 x64 și arm64, Windows, macOS universal, APK Android și IPA iOS nesemnat).
 
-APK-ul este semnat implicit cu cheia din `android/parsimonia-public.keystore`, a cărei parolă este publică;
-ea doar păstrează semnătura stabilă între versiuni. Pentru o cheie privată, setează în CI variabilele
-`PARSIMONIA_KEYSTORE`, `PARSIMONIA_KEYSTORE_PASSWORD`, `PARSIMONIA_KEYSTORE_ALIAS` și `PARSIMONIA_KEYSTORE_KEY_PASSWORD`.
+### Semnarea APK-ului Android
+
+APK-urile de release se semnează **doar** cu o cheie privată, citită din variabile de mediu (`PARSIMONIA_KEYSTORE`,
+`PARSIMONIA_KEYSTORE_PASSWORD`, `PARSIMONIA_KEYSTORE_ALIAS`, `PARSIMONIA_KEYSTORE_KEY_PASSWORD`). Fără ele, build-ul
+se semnează cu cheia debug Android și se numește `PARSIMONIA-test-INSECURE.apk`: nu îl distribui. În repo nu se păstrează nicio cheie.
+
+1. Generează cheia (o singură dată, păstrează fișierul și parolele în siguranță, în afara repo-ului):
+   `keytool -genkeypair -v -keystore parsimonia.jks -alias parsimonia -keyalg RSA -keysize 4096 -validity 10000`
+2. Adaugă în GitHub, la Settings, Secrets and variables, Actions: `ANDROID_KEYSTORE_B64` (rezultatul `base64 -w0 parsimonia.jks`),
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Un tag `v*` fără aceste secrete eșuează.
+3. Publică amprenta SHA-256 a certificatului (apare în sumarul jobului, din `apksigner verify --print-certs`), ca oricine să poată verifica APK-ul.
+
+Atenție: APK-urile semnate înainte cu vechea cheie publică (scoasă din repo) trebuie dezinstalate și reinstalate o dată.
