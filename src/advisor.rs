@@ -24,59 +24,189 @@ pub struct Advice {
 }
 
 const HARD: &[&str] = &[
-    "intermitent", "race condition", "deadlock", "concuren", "performan", "memory leak", "scurgere de memorie",
-    "securitate", "security", "vulnerabil", "audit", "adversarial", "algoritm", "algorithm", "criptograf",
-    "crypto", "nu inteleg de ce", "crash", "se blocheaza", "corupt", "flaky", "profil", "bottleneck",
+    "intermitent",
+    "race condition",
+    "deadlock",
+    "concuren",
+    "performan",
+    "memory leak",
+    "scurgere de memorie",
+    "securitate",
+    "security",
+    "vulnerabil",
+    "audit",
+    "adversarial",
+    "algoritm",
+    "algorithm",
+    "criptograf",
+    "crypto",
+    "nu inteleg de ce",
+    "crash",
+    "se blocheaza",
+    "corupt",
+    "flaky",
+    "profil",
+    "bottleneck",
 ];
 const DESIGN: &[&str] = &[
-    "aplicatie noua", "de la zero", "from scratch", "arhitectur", "architect", "proiecteaza", "clean-room",
-    "clean room", "replica", "clona", "clone", "echivalent", "refactor", "rescrie", "rewrite", "migre", "migrat",
-    "porteaza", "engine", "motor de", "protocol", "model de date", "data model", "o aplicatie", "aplicatii de",
-    "un joc", "un plugin", "o extensie", "un site", "new app",
+    "aplicatie noua",
+    "de la zero",
+    "from scratch",
+    "arhitectur",
+    "architect",
+    "proiecteaza",
+    "clean-room",
+    "clean room",
+    "replica",
+    "clona",
+    "clone",
+    "echivalent",
+    "refactor",
+    "rescrie",
+    "rewrite",
+    "migre",
+    "migrat",
+    "porteaza",
+    "engine",
+    "motor de",
+    "protocol",
+    "model de date",
+    "data model",
+    "o aplicatie",
+    "aplicatii de",
+    "un joc",
+    "un plugin",
+    "o extensie",
+    "un site",
+    "new app",
 ];
 const MECHANICAL: &[&str] = &[
-    "redenum", "rename", "tradu", "translate", "localiz", " limbi", "languages", "formateaza", "format ", "typo",
-    "ortograf", "readme", "documentati", "changelog", "licent", "license", "versiune", "version", "comentarii",
-    "lint", "sorteaza", "muta fisier", "actualizeaza link", "favicon", "badge",
+    "redenum",
+    "rename",
+    "tradu",
+    "translate",
+    "localiz",
+    " limbi",
+    "languages",
+    "formateaza",
+    "format ",
+    "typo",
+    "ortograf",
+    "readme",
+    "documentati",
+    "changelog",
+    "licent",
+    "license",
+    "versiune",
+    "version",
+    "comentarii",
+    "lint",
+    "sorteaza",
+    "muta fisier",
+    "actualizeaza link",
+    "favicon",
+    "badge",
 ];
 const IMPLEMENTATION: &[&str] = &[
-    "adauga", "add ", "implementeaza", "implement", "repara", "fix", "corecteaza", "buton", "button", "endpoint",
-    "functie", "function", "test", "pagina", "ecran", "screen", "export", "import", "optiune", "setare", "schimba",
+    "adauga",
+    "add ",
+    "implementeaza",
+    "implement",
+    "repara",
+    "fix",
+    "corecteaza",
+    "buton",
+    "button",
+    "endpoint",
+    "functie",
+    "function",
+    "test",
+    "pagina",
+    "ecran",
+    "screen",
+    "export",
+    "import",
+    "optiune",
+    "setare",
+    "schimba",
 ];
 const QUESTION_START: &[&str] = &[
-    "ce ", "cum ", "de ce ", "care ", "cat ", "cand ", "unde ", "what ", "how ", "why ", "which ", "is ", "can ", "does ",
+    "ce ", "cum ", "de ce ", "care ", "cat ", "cand ", "unde ", "what ", "how ", "why ", "which ",
+    "is ", "can ", "does ",
 ];
 const VAGUE: &[&str] = &[
-    "totul", "optim", "maxim", "cel mai bun", "cele mai bune", "complet", "perfect", "extrem", "ultra", "cat mai",
-    "everything", "best ", "fully",
+    "totul",
+    "optim",
+    "maxim",
+    "cel mai bun",
+    "cele mai bune",
+    "complet",
+    "perfect",
+    "extrem",
+    "ultra",
+    "cat mai",
+    "everything",
+    "best ",
+    "fully",
 ];
-const DONE_WHEN: &[&str] = &["gata cand", "done when", "trebuie sa", "astfel incat", "so that", "test", "criteri", "verific"];
-const PLATFORMS: &[&str] = &["android", "ios", "windows", "macos", "linux", "web", "chrome", "firefox", "safari"];
+const DONE_WHEN: &[&str] = &[
+    "gata cand",
+    "done when",
+    "trebuie sa",
+    "astfel incat",
+    "so that",
+    "test",
+    "criteri",
+    "verific",
+];
+const PLATFORMS: &[&str] = &[
+    "android", "ios", "windows", "macos", "linux", "web", "chrome", "firefox", "safari",
+];
 
 /// Lower-case and strip Romanian diacritics, so keywords match either spelling.
 fn fold(text: &str) -> String {
-    text.to_lowercase().chars().map(|c| match c {
-        'ă' | 'â' => 'a',
-        'î' => 'i',
-        'ș' | 'ş' => 's',
-        'ț' | 'ţ' => 't',
-        other => other,
-    }).collect()
+    text.to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'ă' | 'â' => 'a',
+            'î' => 'i',
+            'ș' | 'ş' => 's',
+            'ț' | 'ţ' => 't',
+            other => other,
+        })
+        .collect()
 }
 
 fn hits<'a>(text: &str, words: &[&'a str]) -> Vec<&'a str> {
     let starts_word = |w: &str| {
         let w = w.trim_start();
-        text.match_indices(w).any(|(i, _)| text[..i].chars().next_back().is_none_or(|c| !c.is_alphanumeric()))
+        text.match_indices(w).any(|(i, _)| {
+            text[..i]
+                .chars()
+                .next_back()
+                .is_none_or(|c| !c.is_alphanumeric())
+        })
     };
-    words.iter().copied().filter(|w| starts_word(w)).map(str::trim).collect()
+    words
+        .iter()
+        .copied()
+        .filter(|w| starts_word(w))
+        .map(str::trim)
+        .collect()
 }
 
 pub fn advise(original: &str) -> Advice {
     let clean = original.split_whitespace().collect::<Vec<_>>().join(" ");
     let t = format!("{} ", fold(&clean));
-    let (hard, design, mech, imp) = (hits(&t, HARD), hits(&t, DESIGN), hits(&t, MECHANICAL), hits(&t, IMPLEMENTATION));
-    let is_question = (clean.ends_with('?') || QUESTION_START.iter().any(|q| t.starts_with(q))) && design.is_empty() && imp.is_empty();
+    let (hard, design, mech, imp) = (
+        hits(&t, HARD),
+        hits(&t, DESIGN),
+        hits(&t, MECHANICAL),
+        hits(&t, IMPLEMENTATION),
+    );
+    let is_question = (clean.ends_with('?') || QUESTION_START.iter().any(|q| t.starts_with(q)))
+        && design.is_empty()
+        && imp.is_empty();
 
     let (class, signal) = if !hard.is_empty() {
         (Class::Hard, hard.join(", "))
@@ -97,7 +227,12 @@ pub fn advise(original: &str) -> Advice {
         Class::Question => ("Întrebare rapidă", "Sonnet 5.5", "sonnet", "low"),
         Class::Mechanical => ("Lucru mecanic", "Sonnet 5.5", "sonnet", "low"),
         Class::Implementation => ("Implementare clară", "Sonnet 5.5", "sonnet", "medium"),
-        Class::Design => ("Proiectare sau aplicație nouă", "Opus 5.5", "opus", "medium"),
+        Class::Design => (
+            "Proiectare sau aplicație nouă",
+            "Opus 5.5",
+            "opus",
+            "medium",
+        ),
         Class::Hard => ("Problemă grea", "Opus 5.5", "opus", "high"),
     };
     let why = if signal.is_empty() {
@@ -115,29 +250,44 @@ pub fn advise(original: &str) -> Advice {
         ));
     }
     let platforms = hits(&t, PLATFORMS).len();
-    let many_languages = t.split(' ').collect::<Vec<_>>().windows(2)
-        .any(|w| w[0].parse::<u32>().is_ok_and(|n| n >= 5) && (w[1].starts_with("limbi") || w[1].starts_with("languages")));
-    if platforms >= 3 || many_languages || t.matches(" si ").count() + t.matches(" and ").count() >= 3 {
+    let many_languages = t.split(' ').collect::<Vec<_>>().windows(2).any(|w| {
+        w[0].parse::<u32>().is_ok_and(|n| n >= 5)
+            && (w[1].starts_with("limbi") || w[1].starts_with("languages"))
+    });
+    if platforms >= 3
+        || many_languages
+        || t.matches(" si ").count() + t.matches(" and ").count() >= 3
+    {
         warnings.push("Cererea cuprinde mai multe livrabile. Împarte-o în conversații separate, câte una per livrabil; fiecare pornește cu context gol și costă mai puțin.".to_string());
     }
     if clean.chars().count() < 60 && class != Class::Question {
         warnings.push("Cererea este foarte scurtă: Claude va trebui să ghicească, iar o presupunere greșită se plătește dublu.".to_string());
     }
     if class == Class::Hard {
-        warnings.push("Folosește Fable 5.2 doar dacă Opus 5.5 nu rezolvă: costă dublu pe token.".to_string());
+        warnings.push(
+            "Folosește Fable 5.2 doar dacă Opus 5.5 nu rezolvă: costă dublu pe token.".to_string(),
+        );
     }
     if class == Class::Question {
         warnings.push("Pentru o simplă întrebare, o conversație obișnuită consumă mai puțin decât o sarcină cu unelte.".to_string());
     }
 
     let mut lines = vec![format!("Obiectiv: {clean}")];
-    let has_place = clean.contains('/') || clean.contains(".rs") || clean.contains(".html") || clean.contains(".kt")
-        || clean.contains(".js") || clean.contains(".py") || t.contains("repo");
+    let has_place = clean.contains('/')
+        || clean.contains(".rs")
+        || clean.contains(".html")
+        || clean.contains(".kt")
+        || clean.contains(".js")
+        || clean.contains(".py")
+        || t.contains("repo");
     if !has_place && class != Class::Question {
         lines.push("Unde: <repository-ul și fișierele vizate>".to_string());
     }
     if hits(&t, DONE_WHEN).is_empty() && class != Class::Question {
-        lines.push("Gata când: <rezultat verificabil, de exemplu „testele trec” sau „pagina afișează X”>".to_string());
+        lines.push(
+            "Gata când: <rezultat verificabil, de exemplu „testele trec” sau „pagina afișează X”>"
+                .to_string(),
+        );
     }
     match class {
         Class::Question => lines.push("Răspunde direct în conversație, în cel mult 10 rânduri. Nu crea fișiere.".to_string()),
@@ -159,7 +309,16 @@ pub fn advise(original: &str) -> Advice {
     }
     lines.push("Limite: nu modifica nimic în afara obiectivului; o singură variantă; fără povestea pașilor. La final, două propoziții și ce nu ai verificat.".to_string());
 
-    Advice { class, label, model, model_cmd, effort, why, warnings, prompt: lines.join("\n") }
+    Advice {
+        class,
+        label,
+        model,
+        model_cmd,
+        effort,
+        why,
+        warnings,
+        prompt: lines.join("\n"),
+    }
 }
 
 pub fn to_json(a: &Advice) -> Value {
@@ -169,7 +328,10 @@ pub fn to_json(a: &Advice) -> Value {
 }
 
 pub fn to_text(a: &Advice) -> String {
-    let mut o = format!("Tip: {}\nModel: {}   (/model {})\nEfort: {}   (/effort {})\n{}\n", a.label, a.model, a.model_cmd, a.effort, a.effort, a.why);
+    let mut o = format!(
+        "Tip: {}\nModel: {}   (/model {})\nEfort: {}   (/effort {})\n{}\n",
+        a.label, a.model, a.model_cmd, a.effort, a.effort, a.why
+    );
     for w in &a.warnings {
         o += &format!("! {w}\n");
     }
@@ -183,25 +345,77 @@ mod tests {
     #[test]
     fn classifies_typical_requests() {
         let cases = [
-            ("Redenumeste tot in PARSIMONIA", Class::Mechanical, "sonnet", "low"),
-            ("Tradu README și interfața în 27 limbi", Class::Mechanical, "sonnet", "low"),
-            ("Adaugă un buton de export CSV în pagina de raport din src/report.rs", Class::Implementation, "sonnet", "medium"),
-            ("Vreau o aplicație nouă, clean-room, echivalentă cu ScanTailor, în Rust", Class::Design, "opus", "medium"),
-            ("Aplicația se blochează intermitent la salvare, nu înțeleg de ce", Class::Hard, "opus", "high"),
-            ("Ce nume universal se poate da in loc de CUMPAT?", Class::Question, "sonnet", "low"),
-            ("ceva neclar aici", Class::Implementation, "sonnet", "medium"),
-            ("Care este prefixul corect pentru sufixul acesta?", Class::Question, "sonnet", "low"),
+            (
+                "Redenumeste tot in PARSIMONIA",
+                Class::Mechanical,
+                "sonnet",
+                "low",
+            ),
+            (
+                "Tradu README și interfața în 27 limbi",
+                Class::Mechanical,
+                "sonnet",
+                "low",
+            ),
+            (
+                "Adaugă un buton de export CSV în pagina de raport din src/report.rs",
+                Class::Implementation,
+                "sonnet",
+                "medium",
+            ),
+            (
+                "Vreau o aplicație nouă, clean-room, echivalentă cu ScanTailor, în Rust",
+                Class::Design,
+                "opus",
+                "medium",
+            ),
+            (
+                "Aplicația se blochează intermitent la salvare, nu înțeleg de ce",
+                Class::Hard,
+                "opus",
+                "high",
+            ),
+            (
+                "Ce nume universal se poate da in loc de CUMPAT?",
+                Class::Question,
+                "sonnet",
+                "low",
+            ),
+            (
+                "ceva neclar aici",
+                Class::Implementation,
+                "sonnet",
+                "medium",
+            ),
+            (
+                "Care este prefixul corect pentru sufixul acesta?",
+                Class::Question,
+                "sonnet",
+                "low",
+            ),
         ];
         for (text, class, model, effort) in cases {
             let a = advise(text);
-            assert_eq!((a.class, a.model_cmd, a.effort), (class, model, effort), "{text}");
+            assert_eq!(
+                (a.class, a.model_cmd, a.effort),
+                (class, model, effort),
+                "{text}"
+            );
         }
     }
 
     #[test]
     fn flags_vague_and_oversized_requests() {
-        let a = advise("Optimizeaza automat totul pentru randament maxim pe Android, iOS, Windows si Linux");
-        assert!(a.warnings.iter().any(|w| w.contains("totul") && w.contains("maxim")), "{:?}", a.warnings);
+        let a = advise(
+            "Optimizeaza automat totul pentru randament maxim pe Android, iOS, Windows si Linux",
+        );
+        assert!(
+            a.warnings
+                .iter()
+                .any(|w| w.contains("totul") && w.contains("maxim")),
+            "{:?}",
+            a.warnings
+        );
         assert!(a.warnings.iter().any(|w| w.contains("mai multe livrabile")));
         assert!(a.prompt.contains("Gata când:") && a.prompt.contains("Unde:"));
         let b = advise("Tradu README și interfața în 27 limbi");
@@ -211,7 +425,8 @@ mod tests {
 
     #[test]
     fn keeps_a_complete_request_short() {
-        let a = advise("Repară testul parse_date din src/date.rs astfel încât cargo test să treacă");
+        let a =
+            advise("Repară testul parse_date din src/date.rs astfel încât cargo test să treacă");
         assert!(!a.prompt.contains("Unde:") && !a.prompt.contains("Gata când:"));
         assert!(a.warnings.is_empty(), "{:?}", a.warnings);
     }

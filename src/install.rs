@@ -9,8 +9,13 @@ use std::path::{Path, PathBuf};
 const BEGIN: &str = "<!-- PARSIMONIA:BEGIN -->";
 const END: &str = "<!-- PARSIMONIA:END -->";
 const DENY: [&str; 7] = [
-    "Read(**/target/**)", "Read(**/node_modules/**)", "Read(**/Cargo.lock)", "Read(**/package-lock.json)",
-    "Read(**/pnpm-lock.yaml)", "Read(**/yarn.lock)", "Read(**/*.min.js)",
+    "Read(**/target/**)",
+    "Read(**/node_modules/**)",
+    "Read(**/Cargo.lock)",
+    "Read(**/package-lock.json)",
+    "Read(**/pnpm-lock.yaml)",
+    "Read(**/yarn.lock)",
+    "Read(**/*.min.js)",
 ];
 const AGENTS: [(&str, &str); 2] = [
     ("scout.md", include_str!("../assets/scout.md")),
@@ -30,16 +35,26 @@ const ALLOW_PIPEFAIL: &str = "Bash(set -o pipefail)";
 /// Permission rules are evaluated against the rewritten command, so its two wrapper parts
 /// are allowed explicitly; the build command itself still goes through the user's own rules.
 fn allow_trim_rule() -> String {
-    let exe = dest_dir().join(exe_name()).to_string_lossy().replace('\\', "/");
+    let exe = dest_dir()
+        .join(exe_name())
+        .to_string_lossy()
+        .replace('\\', "/");
     format!("Bash({} trim)", crate::hook::shell_word(&exe))
 }
 
 fn is_our_allow(rule: &str) -> bool {
-    rule == ALLOW_PIPEFAIL || (rule.starts_with("Bash(") && rule.ends_with(" trim)") && rule.contains("/parsimonia/parsimonia"))
+    rule == ALLOW_PIPEFAIL
+        || (rule.starts_with("Bash(")
+            && rule.ends_with(" trim)")
+            && rule.contains("/parsimonia/parsimonia"))
 }
 
 fn exe_name() -> &'static str {
-    if cfg!(windows) { "parsimonia.exe" } else { "parsimonia" }
+    if cfg!(windows) {
+        "parsimonia.exe"
+    } else {
+        "parsimonia"
+    }
 }
 pub fn dest_dir() -> PathBuf {
     config_dir().join("parsimonia")
@@ -98,7 +113,9 @@ fn read_settings() -> Result<Map<String, Value>, String> {
     match serde_json::from_str::<Value>(&text) {
         Ok(Value::Object(m)) => Ok(m),
         Ok(_) => Err("settings.json nu contine un obiect JSON; nu l-am modificat".into()),
-        Err(e) => Err(format!("settings.json nu este JSON valid ({e}); nu l-am modificat")),
+        Err(e) => Err(format!(
+            "settings.json nu este JSON valid ({e}); nu l-am modificat"
+        )),
     }
 }
 
@@ -133,9 +150,16 @@ fn remove_our_hooks(s: &mut Map<String, Value>) {
     if let Some(Value::Object(hooks)) = s.get_mut("hooks") {
         if let Some(Value::Array(pre)) = hooks.get_mut("PreToolUse") {
             pre.retain(|entry| {
-                !entry.get("hooks").and_then(Value::as_array).is_some_and(|hs| {
-                    hs.iter().any(|h| h.get("command").and_then(Value::as_str).is_some_and(|c| is_ours(c) || is_legacy(c)))
-                })
+                !entry
+                    .get("hooks")
+                    .and_then(Value::as_array)
+                    .is_some_and(|hs| {
+                        hs.iter().any(|h| {
+                            h.get("command")
+                                .and_then(Value::as_str)
+                                .is_some_and(|c| is_ours(c) || is_legacy(c))
+                        })
+                    })
             });
         }
         prune(hooks, "PreToolUse");
@@ -177,10 +201,15 @@ pub fn install(deny: bool, claude_md: bool) -> Result<String, String> {
     let me = std::env::current_exe().map_err(err("nu ma pot localiza"))?;
     let same = fs::canonicalize(&me).ok() == fs::canonicalize(&target).ok() && target.exists();
     if !same {
-        fs::copy(&me, &target).map_err(err("nu pot copia programul (inchide Claude Code si incearca din nou)"))?;
+        fs::copy(&me, &target).map_err(err(
+            "nu pot copia programul (inchide Claude Code si incearca din nou)",
+        ))?;
         // macOS marks downloaded files as quarantined; the copy must be runnable from the shell.
         #[cfg(target_os = "macos")]
-        let _ = std::process::Command::new("xattr").args(["-d", "com.apple.quarantine"]).arg(&target).output();
+        let _ = std::process::Command::new("xattr")
+            .args(["-d", "com.apple.quarantine"])
+            .arg(&target)
+            .output();
     }
     log.push(format!("[1/5] Program copiat in {}", dest.display()));
 
@@ -190,18 +219,27 @@ pub fn install(deny: bool, claude_md: bool) -> Result<String, String> {
     remove_our_hooks(&mut s);
     let cmd = format!("\"{}\" hook", target.to_string_lossy().replace('\\', "/"));
     let hooks = s.entry("hooks").or_insert_with(|| json!({}));
-    let pre = hooks.as_object_mut().ok_or("campul hooks din settings.json are o forma neasteptata")?
-        .entry("PreToolUse").or_insert_with(|| json!([]));
-    pre.as_array_mut().ok_or("campul hooks.PreToolUse are o forma neasteptata")?
+    let pre = hooks
+        .as_object_mut()
+        .ok_or("campul hooks din settings.json are o forma neasteptata")?
+        .entry("PreToolUse")
+        .or_insert_with(|| json!([]));
+    pre.as_array_mut()
+        .ok_or("campul hooks.PreToolUse are o forma neasteptata")?
         .push(json!({ "matcher": "Bash", "hooks": [{ "type": "command", "command": cmd }] }));
     log.push("[2/5] Filtrul pentru comenzile de build/test a fost inregistrat".into());
 
     // 3. Deny rules + output cap
     if deny {
         let perms = s.entry("permissions").or_insert_with(|| json!({}));
-        let list = perms.as_object_mut().ok_or("campul permissions are o forma neasteptata")?
-            .entry("deny").or_insert_with(|| json!([]));
-        let list = list.as_array_mut().ok_or("campul permissions.deny are o forma neasteptata")?;
+        let list = perms
+            .as_object_mut()
+            .ok_or("campul permissions are o forma neasteptata")?
+            .entry("deny")
+            .or_insert_with(|| json!([]));
+        let list = list
+            .as_array_mut()
+            .ok_or("campul permissions.deny are o forma neasteptata")?;
         for d in DENY {
             if !list.iter().any(|v| v == d) {
                 list.push(json!(d));
@@ -218,9 +256,14 @@ pub fn install(deny: bool, claude_md: bool) -> Result<String, String> {
     }
     {
         let perms = s.entry("permissions").or_insert_with(|| json!({}));
-        let allow = perms.as_object_mut().ok_or("campul permissions are o forma neasteptata")?
-            .entry("allow").or_insert_with(|| json!([]));
-        let allow = allow.as_array_mut().ok_or("campul permissions.allow are o forma neasteptata")?;
+        let allow = perms
+            .as_object_mut()
+            .ok_or("campul permissions are o forma neasteptata")?
+            .entry("allow")
+            .or_insert_with(|| json!([]));
+        let allow = allow
+            .as_array_mut()
+            .ok_or("campul permissions.allow are o forma neasteptata")?;
         allow.retain(|v| !v.as_str().is_some_and(is_our_allow));
         allow.push(json!(ALLOW_PIPEFAIL));
         allow.push(json!(allow_trim_rule()));
@@ -233,7 +276,9 @@ pub fn install(deny: bool, claude_md: bool) -> Result<String, String> {
     for (name, body) in AGENTS {
         let p = agents.join(name);
         if p.exists() && !fs::read_to_string(&p).unwrap_or_default().contains(OURS) {
-            log.push(format!("      {name} exista deja si a fost pastrat neschimbat"));
+            log.push(format!(
+                "      {name} exista deja si a fost pastrat neschimbat"
+            ));
             continue;
         }
         fs::write(&p, body).map_err(err("nu pot scrie subagentul"))?;
@@ -249,8 +294,14 @@ pub fn install(deny: bool, claude_md: bool) -> Result<String, String> {
         let text = format!("{}{sep}{BEGIN}\n{}\n{END}\n", cur.trim_end(), BLOCK.trim());
         fs::write(&p, &text).map_err(err("nu pot scrie CLAUDE.md"))?;
         let n = text.lines().count();
-        let warn = if n > 200 { " - peste 200, merita scurtat" } else { "" };
-        log.push(format!("[5/5] Regulile de economie au fost adaugate in CLAUDE.md ({n} linii in total{warn})"));
+        let warn = if n > 200 {
+            " - peste 200, merita scurtat"
+        } else {
+            ""
+        };
+        log.push(format!(
+            "[5/5] Regulile de economie au fost adaugate in CLAUDE.md ({n} linii in total{warn})"
+        ));
     } else {
         log.push("[5/5] CLAUDE.md nu a fost modificat".into());
     }

@@ -36,7 +36,10 @@ pub struct Limits {
 }
 
 fn env_num(name: &str, default: usize) -> usize {
-    std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
+    std::env::var(name)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
 }
 
 /// Strips ANSI escapes and carriage-return progress rewrites.
@@ -105,7 +108,9 @@ fn log_dir() -> PathBuf {
 }
 
 fn is_our_log(name: &str) -> bool {
-    name.strip_suffix(".log").is_some_and(|stem| !stem.is_empty() && stem.chars().all(|c| c.is_ascii_digit() || c == '-'))
+    name.strip_suffix(".log").is_some_and(|stem| {
+        !stem.is_empty() && stem.chars().all(|c| c.is_ascii_digit() || c == '-')
+    })
 }
 
 fn open_log() -> Option<(PathBuf, File)> {
@@ -113,7 +118,11 @@ fn open_log() -> Option<(PathBuf, File)> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
-        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&dir).ok()?;
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(&dir)
+            .ok()?;
         let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
     }
     #[cfg(not(unix))]
@@ -121,14 +130,21 @@ fn open_log() -> Option<(PathBuf, File)> {
     if let Ok(rd) = std::fs::read_dir(&dir) {
         for e in rd.flatten() {
             // Remove only our own logs, and only when older than 2 days.
-            let old = e.metadata().and_then(|m| m.modified()).ok()
-                .and_then(|t| t.elapsed().ok()).is_some_and(|d| d.as_secs() > 2 * 86400);
+            let old = e
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .is_some_and(|d| d.as_secs() > 2 * 86400);
             if old && is_our_log(&e.file_name().to_string_lossy()) {
                 let _ = std::fs::remove_file(e.path());
             }
         }
     }
-    let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis();
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_millis();
     let path = dir.join(format!("{ms}-{}.log", std::process::id()));
     let mut opts = std::fs::OpenOptions::new();
     opts.write(true).create_new(true);
@@ -153,7 +169,9 @@ pub fn run() -> i32 {
         max_key: env_num("PARSIMONIA_MAX_KEY", 80),
     };
     let mut log = open_log();
-    let shown = log.as_ref().map(|(p, _)| p.to_string_lossy().replace('\\', "/"));
+    let shown = log
+        .as_ref()
+        .map(|(p, _)| p.to_string_lossy().replace('\\', "/"));
     let done = Arc::new(AtomicBool::new(false));
     let announced = Arc::new(AtomicBool::new(false));
     if let Some(path) = shown.clone() {
@@ -163,7 +181,10 @@ pub fn run() -> i32 {
             if !done.load(Ordering::SeqCst) {
                 announced.store(true, Ordering::SeqCst);
                 let mut out = std::io::stdout().lock();
-                let _ = writeln!(out, "[parsimonia] still running; output so far: {path} (grep it if this command times out)");
+                let _ = writeln!(
+                    out,
+                    "[parsimonia] still running; output so far: {path} (grep it if this command times out)"
+                );
                 let _ = out.flush();
             }
         });
@@ -186,7 +207,11 @@ pub fn run() -> i32 {
 
     let cleaned = clean(&String::from_utf8_lossy(&bytes));
     let (text, cut) = filter(&cleaned, &lim, None);
-    let text = if cut { filter(&cleaned, &lim, shown.as_deref()).0 } else { text };
+    let text = if cut {
+        filter(&cleaned, &lim, shown.as_deref()).0
+    } else {
+        text
+    };
     if let Some((path, file)) = log {
         drop(file);
         if cut || announced.load(Ordering::SeqCst) {
@@ -202,11 +227,19 @@ pub fn run() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const LIM: Limits = Limits { max_lines: 120, tail: 40, max_key: 80 };
+    const LIM: Limits = Limits {
+        max_lines: 120,
+        tail: 40,
+        max_key: 80,
+    };
 
     #[test]
     fn short_output_only_loses_tool_progress() {
-        let (t, cut) = filter("ok line\n   Compiling x v1\n[ 50%] Building\nFinished dev\n", &LIM, None);
+        let (t, cut) = filter(
+            "ok line\n   Compiling x v1\n[ 50%] Building\nFinished dev\n",
+            &LIM,
+            None,
+        );
         assert_eq!(t, "ok line\nFinished dev\n");
         assert!(!cut);
     }
@@ -220,15 +253,27 @@ mod tests {
     #[test]
     fn long_output_keeps_failures_and_tail() {
         let mut s = String::new();
-        for i in 0..400 { s += &format!("   Compiling crate{i} v0.1.0\n"); }
-        for i in 0..300 { s += &format!("test mod::t{i} ... ok\n"); }
+        for i in 0..400 {
+            s += &format!("   Compiling crate{i} v0.1.0\n");
+        }
+        for i in 0..300 {
+            s += &format!("test mod::t{i} ... ok\n");
+        }
         s += "test mod::bad ... FAILED\n\nfailures:\nthread 'mod::bad' panicked at src/lib.rs:42:9:\nassertion failed\n";
-        for i in 0..60 { s += &format!("note line {i}\n"); }
+        for i in 0..60 {
+            s += &format!("note line {i}\n");
+        }
         s += "test result: FAILED. 300 passed; 1 failed\n";
         let (t, cut) = filter(&s, &LIM, Some("/x/1.log"));
         assert!(cut);
         assert!(t.lines().count() < 70, "{}", t.lines().count());
-        for needle in ["test mod::bad ... FAILED", "panicked at src/lib.rs:42:9", "test result: FAILED", "lines omitted", "Full log: /x/1.log"] {
+        for needle in [
+            "test mod::bad ... FAILED",
+            "panicked at src/lib.rs:42:9",
+            "test result: FAILED",
+            "lines omitted",
+            "Full log: /x/1.log",
+        ] {
             assert!(t.contains(needle), "{needle}");
         }
         assert!(!t.contains("Compiling"));
@@ -236,7 +281,10 @@ mod tests {
 
     #[test]
     fn cleans_ansi_and_carriage_returns() {
-        assert_eq!(clean("\x1b[32mok\x1b[0m\r\nprogress 1\rprogress 2\rdone\n"), "ok\ndone\n");
+        assert_eq!(
+            clean("\x1b[32mok\x1b[0m\r\nprogress 1\rprogress 2\rdone\n"),
+            "ok\ndone\n"
+        );
     }
 
     #[test]
