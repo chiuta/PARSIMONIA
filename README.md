@@ -143,3 +143,7 @@ ea doar păstrează semnătura stabilă între versiuni. Pentru o cheie privată
 - Raportarea vulnerabilităților: vezi [SECURITY.md](SECURITY.md) (alexio@trom.tf).
 - Dependențele sunt urmărite de Dependabot (`.github/dependabot.yml`); actualizările de versiune majoră sunt excluse automat.
 - Licență: Apache-2.0.
+
+## Audit dependențe (cargo audit, 2026-12-18)
+
+`cargo update`: rezolvate serde_json (RUSTSEC-2026-0649/0650/0659). `cargo audit`: 0 vulnerabilități; `cargo check` trece.
