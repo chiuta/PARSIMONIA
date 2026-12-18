@@ -134,3 +134,12 @@ Un tag `v*` împins pe GitHub construiește și publică automat pachetele pentr
 APK-ul este semnat implicit cu cheia din `android/parsimonia-public.keystore`, a cărei parolă este publică;
 ea doar păstrează semnătura stabilă între versiuni. Pentru o cheie privată, setează în CI variabilele
 `PARSIMONIA_KEYSTORE`, `PARSIMONIA_KEYSTORE_PASSWORD`, `PARSIMONIA_KEYSTORE_ALIAS` și `PARSIMONIA_KEYSTORE_KEY_PASSWORD`.
+
+## Calitate și securitate
+
+- `cargo fmt --check`: **eșuat** (diferențe de formatare, neaplicate deliberat pentru a nu face modificări de cod).
+- Verificări locale rulate la 2026-12-18 (cargo 1.97): `cargo clippy -D warnings` și `cargo test` nu au apucat să se încheie (limită de timp depășită pe o mașină supraîncărcată) — nerulate; `cargo audit` nu este instalat — nerulat.
+
+- Raportarea vulnerabilităților: vezi [SECURITY.md](SECURITY.md) (alexio@trom.tf).
+- Dependențele sunt urmărite de Dependabot (`.github/dependabot.yml`); actualizările de versiune majoră sunt excluse automat.
+- Licență: Apache-2.0.
