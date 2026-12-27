@@ -13,3 +13,4 @@ You translate files and write the results to disk.
 - Match the source file's format, key order and line structure exactly.
 - If a term has no settled translation in a language, keep the source term and list it in the report.
 - Final answer: the list of files written, plus at most 5 lines of doubts. Nothing else.
+<!-- parsimonia-managed -->

@@ -26,9 +26,16 @@ const ENV = { BASH_MAX_OUTPUT_LENGTH: '20000', CLAUDE_CODE_AUTO_COMPACT_WINDOW: 
   CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION: 'false', CLAUDE_CODE_ENABLE_AWAY_SUMMARY: '0' };
 // Permission rules are evaluated against the rewritten command, so its two wrapper parts are allowed explicitly.
 const ALLOW = ['Bash(set -o pipefail)', 'Bash(node *.claude/parsimonia/trim.mjs)'];
+const MARK = '<!-- parsimonia-managed -->';
+// Ours: carries the marker, or is exactly what a release without the marker shipped.
+const managed = (file, rel) => {
+  const norm = (s) => s.replace(/\r\n/g, '\n');
+  const t = norm(fs.readFileSync(file, 'utf8'));
+  return t.includes(MARK) || t === norm(fs.readFileSync(path.join(kit, rel), 'utf8')).replace(`${MARK}\n`, '');
+};
 const FILES = [
   ['parsimonia/hook.mjs'], ['parsimonia/trim.mjs'], ['rules/parsimonia.md'],
-  ['agents/scout.md', 'model: haiku'], ['agents/runner.md', 'model: haiku'], ['agents/translator.md', 'name: translator'], ['agents/executor.md', 'name: executor'],
+  ['agents/scout.md', MARK], ['agents/runner.md', MARK], ['agents/translator.md', MARK], ['agents/executor.md', MARK],
 ];
 
 const settings = fs.existsSync(settingsPath) ? JSON.parse(fs.readFileSync(settingsPath, 'utf8')) : {};
@@ -65,7 +72,7 @@ if (argv.includes('--remove')) {
   fs.rmSync(path.join(dot, 'rules', 'parsimonia.md'), { force: true });
   for (const [rel, mark] of FILES.filter((f) => f[1])) {
     const p = path.join(dot, rel);
-    if (fs.existsSync(p) && fs.readFileSync(p, 'utf8').includes(mark)) fs.rmSync(p);
+    if (fs.existsSync(p) && managed(p, rel)) fs.rmSync(p);
   }
   for (const d of ['rules', 'agents']) {
     const p = path.join(dot, d);
@@ -79,7 +86,7 @@ if (argv.includes('--remove')) {
 for (const [rel, mark] of FILES) {
   const to = path.join(dot, rel);
   // Never overwrite the repository's own subagent with the same name.
-  if (mark && fs.existsSync(to) && !fs.readFileSync(to, 'utf8').includes(mark)) {
+  if (mark && fs.existsSync(to) && !managed(to, rel)) {
     console.log(`  pastrat neschimbat: .claude/${rel} (exista deja)`);
     continue;
   }

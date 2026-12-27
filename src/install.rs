@@ -22,7 +22,7 @@ const AGENTS: [(&str, &str); 2] = [
     ("runner.md", include_str!("../assets/runner.md")),
 ];
 const BLOCK: &str = include_str!("../assets/claude-md-block.md");
-const OURS: &str = "model: haiku";
+const OURS: &str = "<!-- parsimonia-managed -->";
 const OUTPUT_CAP: &str = "20000";
 /// Environment switches we add (only when absent) and remove (only when still ours).
 const ENV: [(&str, &str); 3] = [
@@ -64,6 +64,39 @@ pub fn stamp_path() -> PathBuf {
 }
 fn settings_path() -> PathBuf {
     config_dir().join("settings.json")
+}
+
+/// A file we may overwrite or delete: it carries our marker, or it is byte for byte what a
+/// release without the marker shipped. Anything unreadable counts as the user's own.
+fn is_managed(p: &Path, body: &str) -> bool {
+    let norm = |t: &str| t.replace("\r\n", "\n");
+    fs::read_to_string(p).is_ok_and(|t| {
+        t.contains(OURS) || norm(&t) == norm(body).replace(&format!("{OURS}\n"), "")
+    })
+}
+
+/// CLAUDE.md as it is now; only a missing file counts as empty.
+fn read_claude_md(p: &Path) -> Result<String, String> {
+    match fs::read_to_string(p) {
+        Ok(t) => Ok(t),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+            Err("CLAUDE.md nu este UTF-8; salveaz\u{103}-l ca UTF-8 \u{219}i re\u{ee}ncearc\u{103}".into())
+        }
+        Err(e) => Err(format!("nu pot citi CLAUDE.md: {e}")),
+    }
+}
+
+/// Writes through a sibling file and a rename; a symlinked file keeps its link.
+fn write_atomic(p: &Path, text: &str) -> std::io::Result<()> {
+    let real = fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let mut tmp = real.clone().into_os_string();
+    tmp.push(".parsimonia-tmp");
+    fs::write(&tmp, text)?;
+    if let Ok(m) = fs::metadata(&real) {
+        let _ = fs::set_permissions(&tmp, m.permissions());
+    }
+    fs::rename(&tmp, &real)
 }
 
 /// True for hook commands written by this program.
@@ -275,7 +308,7 @@ pub fn install(deny: bool, claude_md: bool) -> Result<String, String> {
     fs::create_dir_all(&agents).map_err(err("nu pot crea folderul agents"))?;
     for (name, body) in AGENTS {
         let p = agents.join(name);
-        if p.exists() && !fs::read_to_string(&p).unwrap_or_default().contains(OURS) {
+        if p.exists() && !is_managed(&p, body) {
             log.push(format!(
                 "      {name} exista deja si a fost pastrat neschimbat"
             ));
@@ -288,20 +321,25 @@ pub fn install(deny: bool, claude_md: bool) -> Result<String, String> {
     // 5. CLAUDE.md block
     if claude_md {
         let p = home.join("CLAUDE.md");
-        let cur = strip_block(&fs::read_to_string(&p).unwrap_or_default());
-        backup(&p);
-        let sep = if cur.trim().is_empty() { "" } else { "\n\n" };
-        let text = format!("{}{sep}{BEGIN}\n{}\n{END}\n", cur.trim_end(), BLOCK.trim());
-        fs::write(&p, &text).map_err(err("nu pot scrie CLAUDE.md"))?;
-        let n = text.lines().count();
-        let warn = if n > 200 {
-            " - peste 200, merita scurtat"
-        } else {
-            ""
-        };
-        log.push(format!(
-            "[5/5] Regulile de economie au fost adaugate in CLAUDE.md ({n} linii in total{warn})"
-        ));
+        match read_claude_md(&p) {
+            Ok(old) => {
+                let cur = strip_block(&old);
+                backup(&p);
+                let sep = if cur.trim().is_empty() { "" } else { "\n\n" };
+                let text = format!("{}{sep}{BEGIN}\n{}\n{END}\n", cur.trim_end(), BLOCK.trim());
+                write_atomic(&p, &text).map_err(err("nu pot scrie CLAUDE.md"))?;
+                let n = text.lines().count();
+                let warn = if n > 200 {
+                    " - peste 200, merita scurtat"
+                } else {
+                    ""
+                };
+                log.push(format!(
+                    "[5/5] Regulile de economie au fost adaugate in CLAUDE.md ({n} linii in total{warn})"
+                ));
+            }
+            Err(e) => log.push(format!("[5/5] {e}. Fisierul nu a fost modificat.")),
+        }
     } else {
         log.push("[5/5] CLAUDE.md nu a fost modificat".into());
     }
@@ -340,9 +378,9 @@ pub fn uninstall() -> Result<String, String> {
     if settings_path().exists() {
         write_settings(&s)?;
     }
-    for (name, _) in AGENTS {
+    for (name, body) in AGENTS {
         let p = home.join("agents").join(name);
-        if fs::read_to_string(&p).is_ok_and(|t| t.contains(OURS)) {
+        if is_managed(&p, body) {
             let _ = fs::remove_file(p);
         }
     }
@@ -357,4 +395,27 @@ pub fn uninstall() -> Result<String, String> {
         let _ = fs::remove_file(stamp_path());
     }
     Ok("PARSIMONIA a fost dezinstalat. Copia setarilor anterioare: settings.json.parsimonia-backup".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn users_own_agent_and_non_utf8_claude_md_are_left_alone() {
+        let d = std::env::temp_dir().join(format!("parsimonia-test-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        let p = d.join("scout.md");
+        let body = AGENTS[0].1;
+        fs::write(&p, "---\nname: scout\nmodel: haiku\n---\nmine\n").unwrap();
+        assert!(!is_managed(&p, body));
+        fs::write(&p, body.replace(&format!("{OURS}\n"), "")).unwrap();
+        assert!(is_managed(&p, body)); // shipped before the marker existed
+        fs::write(&p, body).unwrap();
+        assert!(is_managed(&p, body));
+        fs::write(&p, [0xff, 0xfe, b'x']).unwrap();
+        assert!(read_claude_md(&p).is_err());
+        assert_eq!(read_claude_md(&d.join("absent")).unwrap(), "");
+        fs::remove_dir_all(d).unwrap();
+    }
 }

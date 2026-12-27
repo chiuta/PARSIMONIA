@@ -14,3 +14,4 @@ You run commands and report the outcome; you do not fix code.
   3. Counts (tests passed/failed, warnings) if available.
 - If a "[parsimonia] ... Full log:" line appears, grep that log for details instead of re-running.
 - No narration, no suggestions unless asked.
+<!-- parsimonia-managed -->

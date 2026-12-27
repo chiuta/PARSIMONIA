@@ -15,7 +15,7 @@ const CTX = 3;
 
 // Only lines in the exact shape the build tools print them. Cargo right-aligns its status
 // words, so they always start with whitespace; a program's own "Updating..." line does not.
-const NOISE = /^(?:\s+(?:Compiling|Checking|Fresh|Downloaded|Downloading|Documenting|Locking|Adding|Updating|Blocking|Waiting) \S|(?:Collecting|Using cached|Requirement already satisfied:|Downloading) \S|(?:Get|Hit|Ign):\d+ |Fetched \d|Reading package lists|Reading state information|Building dependency tree|(?:Unpacking|Setting up|Preparing to unpack|Selecting previously unselected) \S|npm (?:warn|notice) |added \d+ packages|\[\s*\d+%\] |Step \d+\/\d+ : |#\d+ (?:sha256:|extracting |transferring |CACHED|DONE ))/;
+const NOISE = /^(?:\s+(?:Compiling|Checking|Fresh|Downloaded|Downloading|Documenting|Locking|Adding|Updating|Blocking|Waiting) \S|Collecting [\w.\[\],-]+(?:[<>=!~][^ ]*)?(?: \(from .*\))?$|(?:Downloading|Using cached) \S+ \(\d+(?:\.\d+)? ?(?:bytes|kB|MB|GB)\)$|Requirement already satisfied: \S|(?:Get|Hit|Ign):\d+ |Fetched \d|Reading package lists|Reading state information|Building dependency tree|(?:Unpacking|Setting up) [a-z0-9][a-z0-9+.:-]* \([^)]+\)(?: over \([^)]+\))? \.\.\.$|Preparing to unpack \S*\.deb \.\.\.$|Selecting previously unselected package [a-z0-9][a-z0-9+.:-]*\.$|\[\s*\d+%\] |Step \d+\/\d+ : |#\d+ (?:sha256:|extracting |transferring |CACHED|DONE ))/;
 const KEY = /(\berror\b|error\[E\d+\]|^warning: unused|\bFAILED\b|\bFAIL\b|panicked at|^failures:|^test result:|Traceback \(most recent|AssertionError|^E\s{2,}|✗|✖|\bfatal\b|undefined reference|cannot find|not found|Segmentation fault|npm ERR!|^---- .* ----$)/i;
 
 if (process.env.PARSIMONIA_OFF === '1') {
@@ -56,6 +56,7 @@ if (process.env.PARSIMONIA_OFF === '1') {
     const all = clean.split('\n');
     const lines = all.filter((l) => !NOISE.test(l));
     while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    while (all.length && all[all.length - 1].trim() === '') all.pop();
 
     const finish = (text, keepLog) => {
       if (logPath) {
@@ -63,10 +64,11 @@ if (process.env.PARSIMONIA_OFF === '1') {
       }
       process.stdout.write(text);
     };
-    if (lines.length <= MAX_LINES) return finish(lines.join('\n') + '\n', announced);
+    if (all.length <= MAX_LINES) return finish(all.join('\n') + '\n', announced);
 
     const keep = new Set();
     let keyCount = 0;
+    if (lines.length <= MAX_LINES) lines.forEach((_, i) => keep.add(i)); // only progress lines go
     for (let i = 0; i < lines.length && keyCount < MAX_KEY; i++) {
       if (KEY.test(lines[i])) {
         for (let j = i; j <= Math.min(i + CTX, lines.length - 1); j++) {
@@ -84,7 +86,8 @@ if (process.env.PARSIMONIA_OFF === '1') {
       out.push(lines[i]);
       next = i + 1;
     }
-    out.push(`[parsimonia] ${all.length} lines -> ${out.length}.` +
+    if (lines.length > next) out.push(`... [${lines.length - next} lines omitted]`);
+    out.push(`[parsimonia] ${all.length} lines -> ${out.length} (${all.length - keep.size} lines omitted).` +
       (logPath ? ` Full log: ${logPath} (grep it; do not cat it).` : '') +
       ' Append " #raw" to the command for unfiltered output.');
     finish(out.join('\n') + '\n', true);

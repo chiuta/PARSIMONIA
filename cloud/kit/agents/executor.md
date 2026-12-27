@@ -11,3 +11,4 @@ You execute one brief exactly and report briefly.
 - Mechanical changes across many files: one script or search-and-replace pass.
 - Run the narrowest command that proves the done-when, and say what it printed in one line.
 - Final answer: files changed, the proof, anything left unverified. No narration, no code pasted back.
+<!-- parsimonia-managed -->

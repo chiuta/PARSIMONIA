@@ -168,7 +168,7 @@
   }
 
   // ---- output filter (port of the filtering in cloud/kit/parsimonia/trim.mjs) ----
-  var NOISE = /^(?:\s+(?:Compiling|Checking|Fresh|Downloaded|Downloading|Documenting|Locking|Adding|Updating|Blocking|Waiting) \S|(?:Collecting|Using cached|Requirement already satisfied:|Downloading) \S|(?:Get|Hit|Ign):\d+ |Fetched \d|Reading package lists|Reading state information|Building dependency tree|(?:Unpacking|Setting up|Preparing to unpack|Selecting previously unselected) \S|npm (?:warn|notice) |added \d+ packages|\[\s*\d+%\] |Step \d+\/\d+ : |#\d+ (?:sha256:|extracting |transferring |CACHED|DONE ))/;
+  var NOISE = /^(?:\s+(?:Compiling|Checking|Fresh|Downloaded|Downloading|Documenting|Locking|Adding|Updating|Blocking|Waiting) \S|Collecting [\w.\[\],-]+(?:[<>=!~][^ ]*)?(?: \(from .*\))?$|(?:Downloading|Using cached) \S+ \(\d+(?:\.\d+)? ?(?:bytes|kB|MB|GB)\)$|Requirement already satisfied: \S|(?:Get|Hit|Ign):\d+ |Fetched \d|Reading package lists|Reading state information|Building dependency tree|(?:Unpacking|Setting up) [a-z0-9][a-z0-9+.:-]* \([^)]+\)(?: over \([^)]+\))? \.\.\.$|Preparing to unpack \S*\.deb \.\.\.$|Selecting previously unselected package [a-z0-9][a-z0-9+.:-]*\.$|\[\s*\d+%\] |Step \d+\/\d+ : |#\d+ (?:sha256:|extracting |transferring |CACHED|DONE ))/;
   var KEY = /(\berror\b|error\[E\d+\]|^warning: unused|\bFAILED\b|\bFAIL\b|panicked at|^failures:|^test result:|Traceback \(most recent|AssertionError|^E\s{2,}|✗|✖|\bfatal\b|undefined reference|cannot find|not found|Segmentation fault|npm ERR!|^---- .* ----$)/i;
 
   function trim(text, opts) {
@@ -184,11 +184,13 @@
     var before = all.length;
     var lines = all.filter(function (l) { return !NOISE.test(l); });
     while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    while (all.length && all[all.length - 1].trim() === '') all.pop();
 
-    if (lines.length <= maxLines) {
-      return { text: lines.length ? lines.join('\n') + '\n' : '', cut: false, before: before, after: lines.length };
+    if (all.length <= maxLines) {
+      return { text: all.length ? all.join('\n') + '\n' : '', cut: false, before: before, after: all.length };
     }
     var keep = {}, keyCount = 0, i, j;
+    if (lines.length <= maxLines) for (i = 0; i < lines.length; i++) keep[i] = true; // only progress lines go
     for (i = 0; i < lines.length && keyCount < maxKey; i++) {
       if (KEY.test(lines[i])) {
         for (j = i; j <= Math.min(i + CTX, lines.length - 1); j++) {
@@ -206,7 +208,8 @@
       out.push(lines[n]);
       next = n + 1;
     });
-    out.push('[parsimonia] ' + before + ' lines -> ' + out.length + '. Append " #raw" to the command for unfiltered output.');
+    if (lines.length > next) out.push('... [' + (lines.length - next) + ' lines omitted]');
+    out.push('[parsimonia] ' + before + ' lines -> ' + out.length + ' (' + (before - idx.length) + ' lines omitted). Append " #raw" to the command for unfiltered output.');
     return { text: out.join('\n') + '\n', cut: true, before: before, after: out.length };
   }
 

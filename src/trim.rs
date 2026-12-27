@@ -15,10 +15,10 @@ use std::time::Duration;
 // words, so they always start with whitespace; a program's own "Updating..." line does not.
 const NOISE: &str = concat!(
     r"^(?:\s+(?:Compiling|Checking|Fresh|Downloaded|Downloading|Documenting|Locking|Adding|Updating|Blocking|Waiting) \S",
-    r"|(?:Collecting|Using cached|Requirement already satisfied:|Downloading) \S",
+    r"|Collecting [\w.\[\],-]+(?:[<>=!~][^ ]*)?(?: \(from .*\))?$|(?:Downloading|Using cached) \S+ \(\d+(?:\.\d+)? ?(?:bytes|kB|MB|GB)\)$|Requirement already satisfied: \S",
     r"|(?:Get|Hit|Ign):\d+ |Fetched \d|Reading package lists|Reading state information|Building dependency tree",
-    r"|(?:Unpacking|Setting up|Preparing to unpack|Selecting previously unselected) \S",
-    r"|npm (?:warn|notice) |added \d+ packages|\[\s*\d+%\] |Step \d+/\d+ : |#\d+ (?:sha256:|extracting |transferring |CACHED|DONE ))"
+    r"|(?:Unpacking|Setting up) [a-z0-9][a-z0-9+.:-]* \([^)]+\)(?: over \([^)]+\))? \.\.\.$|Preparing to unpack \S*\.deb \.\.\.$|Selecting previously unselected package [a-z0-9][a-z0-9+.:-]*\.$",
+    r"|\[\s*\d+%\] |Step \d+/\d+ : |#\d+ (?:sha256:|extracting |transferring |CACHED|DONE ))"
 );
 const KEY: &str = concat!(
     r"(?i)(?:\berror\b|error\[E\d+\]|^warning: unused|\bFAILED\b|\bFAIL\b|panicked at|^failures:|^test result:",
@@ -55,20 +55,26 @@ pub fn clean(full: &str) -> String {
         .join("\n")
 }
 
-/// Returns the filtered text and whether anything beyond progress lines was cut.
+/// Returns the filtered text and whether any line was removed. Short output is left unchanged.
 pub fn filter(cleaned: &str, lim: &Limits, log_path: Option<&str>) -> (String, bool) {
     let noise = Regex::new(NOISE).unwrap();
-    let all: Vec<&str> = cleaned.split('\n').collect();
+    let mut all: Vec<&str> = cleaned.split('\n').collect();
+    while all.last().is_some_and(|l| l.trim().is_empty()) {
+        all.pop();
+    }
+    if all.len() <= lim.max_lines {
+        return (all.join("\n") + "\n", false);
+    }
     let mut lines: Vec<&str> = all.iter().copied().filter(|l| !noise.is_match(l)).collect();
     while lines.last().is_some_and(|l| l.trim().is_empty()) {
         lines.pop();
     }
-    if lines.len() <= lim.max_lines {
-        return (lines.join("\n") + "\n", false);
-    }
     let key = Regex::new(KEY).unwrap();
     let mut keep = BTreeSet::new();
     let mut key_count = 0;
+    if lines.len() <= lim.max_lines {
+        keep.extend(0..lines.len()); // only progress lines go
+    }
     for (i, l) in lines.iter().enumerate() {
         if key_count >= lim.max_key {
             break;
@@ -93,7 +99,12 @@ pub fn filter(cleaned: &str, lim: &Limits, log_path: Option<&str>) -> (String, b
         out.push(lines[i].to_string());
         next = i + 1;
     }
-    let mut foot = format!("[parsimonia] {} lines -> {}.", all.len(), out.len());
+    let mut foot = format!(
+        "[parsimonia] {} lines -> {} ({} lines omitted).",
+        all.len(),
+        out.len(),
+        all.len() - keep.len()
+    );
     if let Some(p) = log_path {
         foot += &format!(" Full log: {p} (grep it; do not cat it).");
     }
@@ -234,14 +245,18 @@ mod tests {
     };
 
     #[test]
-    fn short_output_only_loses_tool_progress() {
-        let (t, cut) = filter(
-            "ok line\n   Compiling x v1\n[ 50%] Building\nFinished dev\n",
-            &LIM,
-            None,
-        );
-        assert_eq!(t, "ok line\nFinished dev\n");
-        assert!(!cut);
+    fn short_output_is_left_unchanged() {
+        let s = "ok line\n   Compiling x v1\nnpm warn deprecated x\n[ 50%] Building\n";
+        assert_eq!(filter(s, &LIM, None), (s.to_string(), false));
+    }
+
+    #[test]
+    fn removing_only_progress_still_counts_and_reports() {
+        let s = "   Compiling x v1\n".repeat(150) + "npm warn x\nSetting up the database failed\n";
+        let (t, cut) = filter(&s, &LIM, Some("/x/1.log"));
+        assert!(cut);
+        assert!(t.starts_with("npm warn x\nSetting up the database failed\n"), "{t}");
+        assert!(t.contains("152 lines -> 2 (150 lines omitted). Full log: /x/1.log"), "{t}");
     }
 
     #[test]
